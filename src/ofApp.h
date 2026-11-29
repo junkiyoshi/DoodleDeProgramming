@@ -18,7 +18,15 @@ public:
 	void dragEvent(ofDragInfo dragInfo) {};
 	void gotMessage(ofMessage msg) {};
 
-	glm::vec3 make_point(float R, float r, float u, float v);
+	void setBoxToMesh(ofMesh& face_target, ofMesh& frame_target, glm::vec3 location, float size, ofColor color);
+	void setBoxToMesh(ofMesh& face_target, ofMesh& frame_target, glm::vec3 location, float height, float width, float depth, ofColor color);
 
 	ofEasyCam cam;
+	ofMesh face, frame;
+
+	vector<glm::vec3> log_list;
+
+	float len;
+	vector<glm::vec3> box_location_list;
+	vector<float> alpah_param_list;
 };

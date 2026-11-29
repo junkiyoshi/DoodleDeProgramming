@@ -6,83 +6,75 @@ void ofApp::setup() {
 	ofSetFrameRate(25);
 	ofSetWindowTitle("openframeworks");
 
-	ofBackground(39);
+	ofBackground(239);
+	ofSetColor(255, 0, 0);
 	ofEnableDepthTest();
+
+	this->len = 10;
+	for (int x = 0; x < ofGetWidth(); x += this->len) {
+
+		for (int y = 0; y < ofGetHeight(); y += this->len) {
+
+			for (int z = this->len * -5; z <= this->len * 5; z += this->len) {
+
+				this->box_location_list.push_back(glm::vec3(x, y, z));
+				this->alpah_param_list.push_back(255);
+			}
+		}
+	}
+
+	this->frame.setMode(ofPrimitiveMode::OF_PRIMITIVE_LINES);
 }
 
 //--------------------------------------------------------------
 void ofApp::update() {
 
+	ofSeedRandom(39);
+
+	this->face.clear();
+	this->frame.clear();
+
+	auto noise_seed = glm::vec3(ofRandom(1000), ofRandom(1000), ofRandom(1000));
+	auto noise_location = glm::vec3(ofMap(ofNoise(noise_seed.x, ofGetFrameNum() * 0.005), 0, 1, 50, 670), ofMap(ofNoise(noise_seed.y, ofGetFrameNum() * 0.005), 0, 1, 50, 670), ofMap(ofNoise(noise_seed.z, ofGetFrameNum() * 0.005), 0, 1, -25, 25));
+	this->log_list.push_back(noise_location);
+	ofColor color(0);
+	while (this->log_list.size() > 30) { this->log_list.erase(this->log_list.begin()); }
+
+	for (int i = 0; i < this->box_location_list.size(); i++) {
+
+		if (glm::distance(this->box_location_list[i], noise_location) < 50) {
+
+			this->alpah_param_list[i] = 0;
+		}
+
+		if (this->alpah_param_list[i] > 200) {
+
+			this->setBoxToMesh(this->face, this->frame, this->box_location_list[i], this->len, ofColor(color, ofMap(this->alpah_param_list[i], 200, 255, 0, 255)));
+		}
+
+		this->alpah_param_list[i] = this->alpah_param_list[i] >= 255 ? 255 : this->alpah_param_list[i] + 2.0;
+	}
 }
 
 //--------------------------------------------------------------
 void ofApp::draw() {
 
 	this->cam.begin();
-	ofRotateX(90);
 
-	float R = 200;
-	float r = 50;
-	float u_span = 5;
+	this->cam.setPosition(this->log_list[5]);
+	this->cam.setTarget(this->log_list.back());
 
-	ofMesh face, line;
-	line.setMode(ofPrimitiveMode::OF_PRIMITIVE_LINES);
+	ofFill();
+	ofDrawSphere(this->log_list.back(), 5);
 
-	for (int r = 100; r > 0; r -= 20) {
-
-		int v_start = ofMap(ofNoise(r * 0.0075 + ofGetFrameNum() * 0.005), 0, 1, -1440, 1440);
-		int v_end = v_start + 15;
-		int v_span = 1;
-
-		for (int v = v_start; v <= v_end; v += v_span) {
-
-			for (int u = 0; u < 360; u += u_span) {
-
-				face.addVertex(this->make_point(R, r, u - u_span * 0.5, v - v_span * 0.5));
-				face.addVertex(this->make_point(R, r, u + u_span * 0.5, v - v_span * 0.5));
-				face.addVertex(this->make_point(R, r, u + u_span * 0.5, v + v_span * 0.5));
-				face.addVertex(this->make_point(R, r, u - u_span * 0.5, v + v_span * 0.5));
-
-				line.addVertex(this->make_point(R, r, u - u_span * 0.51, v - v_span * 0.51));
-				line.addVertex(this->make_point(R, r, u + u_span * 0.51, v - v_span * 0.51));
-				line.addVertex(this->make_point(R, r, u + u_span * 0.51, v + v_span * 0.51));
-				line.addVertex(this->make_point(R, r, u - u_span * 0.51, v + v_span * 0.51));
-
-				for (int i = 0; i < 4; i++) {
-
-					face.addColor(ofColor(39));
-					line.addColor(ofColor(239));
-				}
-
-				face.addIndex(face.getNumVertices() - 1); face.addIndex(face.getNumVertices() - 2); face.addIndex(face.getNumVertices() - 3);
-				face.addIndex(face.getNumVertices() - 1); face.addIndex(face.getNumVertices() - 3); face.addIndex(face.getNumVertices() - 4);
-
-				if (u % 45 == 0) {
-
-					line.addIndex(line.getNumVertices() - 1); line.addIndex(line.getNumVertices() - 4);
-				}
-
-				if (v == v_start) {
-
-					line.addIndex(line.getNumVertices() - 3); line.addIndex(line.getNumVertices() - 4);
-				}
-
-				if (v == v_end) {
-
-					line.addIndex(line.getNumVertices() - 1); line.addIndex(line.getNumVertices() - 2);
-				}
-			}
-		}
-	}
-
-	face.draw();
-	line.drawWireframe();
+	this->face.drawFaces();
+	this->frame.drawWireframe();
 
 	this->cam.end();
 
 	/*
 	// ffmpeg -i img_%04d.jpg aaa.mp4
-	int start = 2;
+	int start = 500;
 	if (ofGetFrameNum() > start) {
 
 		std::ostringstream os;
@@ -99,18 +91,74 @@ void ofApp::draw() {
 }
 
 //--------------------------------------------------------------
-glm::vec3 ofApp::make_point(float R, float r, float u, float v) {
+void ofApp::setBoxToMesh(ofMesh& face_target, ofMesh& frame_target, glm::vec3 location, float size, ofColor color) {
 
-	// 数学デッサン教室 描いて楽しむ数学たち　P.31
+	this->setBoxToMesh(face_target, frame_target, location, size, size, size, color);
+}
 
-	u *= DEG_TO_RAD;
-	v *= DEG_TO_RAD;
+//--------------------------------------------------------------
+void ofApp::setBoxToMesh(ofMesh& face_target, ofMesh& frame_target, glm::vec3 location, float height, float width, float depth, ofColor color) {
 
-	auto x = (R + r * cos(u)) * cos(v);
-	auto y = (R + r * cos(u)) * sin(v);
-	auto z = r * sin(u);
+	int index = face_target.getVertices().size();
 
-	return glm::vec3(x, y, z);
+	face_target.addVertex(location + glm::vec3(width * -0.5 * 0.99, height * 0.5 * 0.99, depth * -0.5 * 0.99));
+	face_target.addVertex(location + glm::vec3(width * 0.5 * 0.99, height * 0.5 * 0.99, depth * -0.5 * 0.99));
+	face_target.addVertex(location + glm::vec3(width * 0.5 * 0.99, height * 0.5 * 0.99, depth * 0.5 * 0.99));
+	face_target.addVertex(location + glm::vec3(width * -0.5 * 0.99, height * 0.5 * 0.99, depth * 0.5 * 0.99));
+
+	face_target.addVertex(location + glm::vec3(width * -0.5 * 0.99, height * -0.5 * 0.99, depth * -0.5 * 0.99));
+	face_target.addVertex(location + glm::vec3(width * 0.5 * 0.99, height * -0.5 * 0.99, depth * -0.5 * 0.99));
+	face_target.addVertex(location + glm::vec3(width * 0.5 * 0.99, height * -0.5 * 0.99, depth * 0.5 * 0.99));
+	face_target.addVertex(location + glm::vec3(width * -0.5 * 0.99, height * -0.5 * 0.99, depth * 0.5 * 0.99));
+
+	face_target.addIndex(index + 0); face_target.addIndex(index + 1); face_target.addIndex(index + 2);
+	face_target.addIndex(index + 0); face_target.addIndex(index + 2); face_target.addIndex(index + 3);
+
+	face_target.addIndex(index + 4); face_target.addIndex(index + 5); face_target.addIndex(index + 6);
+	face_target.addIndex(index + 4); face_target.addIndex(index + 6); face_target.addIndex(index + 7);
+
+	face_target.addIndex(index + 0); face_target.addIndex(index + 4); face_target.addIndex(index + 1);
+	face_target.addIndex(index + 4); face_target.addIndex(index + 5); face_target.addIndex(index + 1);
+
+	face_target.addIndex(index + 1); face_target.addIndex(index + 5); face_target.addIndex(index + 6);
+	face_target.addIndex(index + 6); face_target.addIndex(index + 2); face_target.addIndex(index + 1);
+
+	face_target.addIndex(index + 2); face_target.addIndex(index + 6); face_target.addIndex(index + 7);
+	face_target.addIndex(index + 7); face_target.addIndex(index + 3); face_target.addIndex(index + 2);
+
+	face_target.addIndex(index + 3); face_target.addIndex(index + 7); face_target.addIndex(index + 4);
+	face_target.addIndex(index + 4); face_target.addIndex(index + 0); face_target.addIndex(index + 3);
+
+	frame_target.addVertex(location + glm::vec3(width * -0.5, height * 0.5, depth * -0.5));
+	frame_target.addVertex(location + glm::vec3(width * 0.5, height * 0.5, depth * -0.5));
+	frame_target.addVertex(location + glm::vec3(width * 0.5, height * 0.5, depth * 0.5));
+	frame_target.addVertex(location + glm::vec3(width * -0.5, height * 0.5, depth * 0.5));
+
+	frame_target.addVertex(location + glm::vec3(width * -0.5, height * -0.5, depth * -0.5));
+	frame_target.addVertex(location + glm::vec3(width * 0.5, height * -0.5, depth * -0.5));
+	frame_target.addVertex(location + glm::vec3(width * 0.5, height * -0.5, depth * 0.5));
+	frame_target.addVertex(location + glm::vec3(width * -0.5, height * -0.5, depth * 0.5));
+
+	frame_target.addIndex(index + 0); frame_target.addIndex(index + 1);
+	frame_target.addIndex(index + 1); frame_target.addIndex(index + 2);
+	frame_target.addIndex(index + 2); frame_target.addIndex(index + 3);
+	frame_target.addIndex(index + 3); frame_target.addIndex(index + 0);
+
+	frame_target.addIndex(index + 4); frame_target.addIndex(index + 5);
+	frame_target.addIndex(index + 5); frame_target.addIndex(index + 6);
+	frame_target.addIndex(index + 6); frame_target.addIndex(index + 7);
+	frame_target.addIndex(index + 7); frame_target.addIndex(index + 4);
+
+	frame_target.addIndex(index + 0); frame_target.addIndex(index + 4);
+	frame_target.addIndex(index + 1); frame_target.addIndex(index + 5);
+	frame_target.addIndex(index + 2); frame_target.addIndex(index + 6);
+	frame_target.addIndex(index + 3); frame_target.addIndex(index + 7);
+
+	for (int i = 0; i < 8; i++) {
+
+		face_target.addColor(color);
+		frame_target.addColor(ofColor(255));
+	}
 }
 
 //--------------------------------------------------------------
