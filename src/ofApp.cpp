@@ -6,8 +6,8 @@ void ofApp::setup() {
 	ofSetFrameRate(25);
 	ofSetWindowTitle("openframeworks");
 
-	ofBackground(239);
-	ofSetColor(255, 0, 0);
+	ofBackground(39);
+	ofSetLineWidth(2);
 	ofEnableDepthTest();
 
 	this->len = 10;
@@ -15,7 +15,7 @@ void ofApp::setup() {
 
 		for (int y = 0; y < ofGetHeight(); y += this->len) {
 
-			for (int z = this->len * -5; z <= this->len * 5; z += this->len) {
+			for (int z = this->len * -15; z <= this->len * 15; z += this->len) {
 
 				this->box_location_list.push_back(glm::vec3(x, y, z));
 				this->alpah_param_list.push_back(255);
@@ -35,12 +35,14 @@ void ofApp::update() {
 	this->frame.clear();
 
 	auto noise_seed = glm::vec3(ofRandom(1000), ofRandom(1000), ofRandom(1000));
-	auto noise_location = glm::vec3(ofMap(ofNoise(noise_seed.x, ofGetFrameNum() * 0.005), 0, 1, 50, 670), ofMap(ofNoise(noise_seed.y, ofGetFrameNum() * 0.005), 0, 1, 50, 670), ofMap(ofNoise(noise_seed.z, ofGetFrameNum() * 0.005), 0, 1, -25, 25));
+	auto noise_location = glm::vec3(ofMap(ofNoise(noise_seed.x, ofGetFrameNum() * 0.005), 0, 1, 0, 720), ofMap(ofNoise(noise_seed.y, ofGetFrameNum() * 0.005), 0, 1, 0, 720), ofMap(ofNoise(noise_seed.z, ofGetFrameNum() * 0.005), 0, 1, -80, 80));
 	this->log_list.push_back(noise_location);
-	ofColor color(0);
+	ofColor color;
 	while (this->log_list.size() > 30) { this->log_list.erase(this->log_list.begin()); }
 
 	for (int i = 0; i < this->box_location_list.size(); i++) {
+
+		color.setHsb(ofMap((int)(this->box_location_list[i].x + this->box_location_list[i].y) % 720, 0, ofGetWindowWidth(), 0, 255), 180, 255);
 
 		if (glm::distance(this->box_location_list[i], noise_location) < 50) {
 
@@ -63,9 +65,6 @@ void ofApp::draw() {
 
 	this->cam.setPosition(this->log_list[5]);
 	this->cam.setTarget(this->log_list.back());
-
-	ofFill();
-	ofDrawSphere(this->log_list.back(), 5);
 
 	this->face.drawFaces();
 	this->frame.drawWireframe();
@@ -156,8 +155,8 @@ void ofApp::setBoxToMesh(ofMesh& face_target, ofMesh& frame_target, glm::vec3 lo
 
 	for (int i = 0; i < 8; i++) {
 
-		face_target.addColor(color);
-		frame_target.addColor(ofColor(255));
+		face_target.addColor(ofColor(0));
+		frame_target.addColor(color);
 	}
 }
 
