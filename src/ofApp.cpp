@@ -4,17 +4,200 @@
 void ofApp::setup() {
 
 	ofSetFrameRate(25);
-	ofSetWindowTitle("openframeworks");
+	ofSetWindowTitle("openFrameworks");
 
-	ofBackground(39);
-	ofSetLineWidth(1.5);
+	ofBackground(239);
 	ofEnableDepthTest();
+	ofSetLineWidth(3);
+
+	this->line.setMode(ofPrimitiveMode::OF_PRIMITIVE_LINES);
 }
 
 //--------------------------------------------------------------
 void ofApp::update() {
 
 	ofSeedRandom(39);
+
+	this->face.clear();
+	this->line.clear();
+
+	float phi_deg_step = 2.5;
+	float theta_deg_step = 2.5;
+	float noise_radius = 1000;
+	float noise_gap = 0.015;
+	float noise_step = 0.05;
+
+	auto radius = ofGetFrameNum() % 60 < 30 ? ofMap(ofGetFrameNum() % 60, 0, 30, 150, 250) : ofMap(ofGetFrameNum() % 60, 30, 60, 250, 150);
+
+	for (float phi_deg = 0; phi_deg < 360; phi_deg += phi_deg_step) {
+
+		for (float theta_deg = 0; theta_deg <= 180; theta_deg += theta_deg_step) {
+
+			auto noise_value = ofNoise(
+				noise_radius * cos(phi_deg * DEG_TO_RAD) * noise_gap,
+				noise_radius * sin(phi_deg * DEG_TO_RAD) * noise_gap,
+				noise_radius * cos(theta_deg * DEG_TO_RAD) * noise_gap,
+				ofGetFrameNum() * noise_step);
+
+			if (noise_value > 0.45 && noise_value < 0.55) { continue; }
+
+			auto noise_value_1 = ofNoise(
+				noise_radius * cos(phi_deg * DEG_TO_RAD) * noise_gap,
+				noise_radius * sin(phi_deg * DEG_TO_RAD) * noise_gap,
+				noise_radius * cos((theta_deg - theta_deg_step) * DEG_TO_RAD) * noise_gap,
+				ofGetFrameNum() * noise_step);
+			auto noise_value_2 = ofNoise(
+				noise_radius * cos((phi_deg + phi_deg_step) * DEG_TO_RAD) * noise_gap,
+				noise_radius * sin((phi_deg + phi_deg_step) * DEG_TO_RAD) * noise_gap,
+				noise_radius * cos(theta_deg * DEG_TO_RAD) * noise_gap,
+				ofGetFrameNum() * noise_step);
+			auto noise_value_3 = ofNoise(
+				noise_radius * cos((phi_deg - phi_deg_step) * DEG_TO_RAD) * noise_gap,
+				noise_radius * sin((phi_deg - phi_deg_step) * DEG_TO_RAD) * noise_gap,
+				noise_radius * cos(theta_deg * DEG_TO_RAD) * noise_gap,
+				ofGetFrameNum() * noise_step);
+			auto noise_value_4 = ofNoise(
+				noise_radius * cos(phi_deg * DEG_TO_RAD) * noise_gap,
+				noise_radius * sin(phi_deg * DEG_TO_RAD) * noise_gap,
+				noise_radius * cos((theta_deg + theta_deg_step) * DEG_TO_RAD) * noise_gap,
+				ofGetFrameNum() * noise_step);
+
+			auto index = this->face.getNumVertices();
+			vector<glm::vec3> vertices;
+
+			vertices.push_back(glm::vec3(
+				radius * sin((theta_deg - theta_deg_step * 0.5) * DEG_TO_RAD) * cos((phi_deg + phi_deg_step * 0.5) * DEG_TO_RAD),
+				radius * sin((theta_deg - theta_deg_step * 0.5) * DEG_TO_RAD) * sin((phi_deg + phi_deg_step * 0.5) * DEG_TO_RAD),
+				radius * cos((theta_deg - theta_deg_step * 0.5) * DEG_TO_RAD)));
+			vertices.push_back(glm::vec3(
+				radius * sin((theta_deg - theta_deg_step * 0.5) * DEG_TO_RAD) * cos((phi_deg - phi_deg_step * 0.5) * DEG_TO_RAD),
+				radius * sin((theta_deg - theta_deg_step * 0.5) * DEG_TO_RAD) * sin((phi_deg - phi_deg_step * 0.5) * DEG_TO_RAD),
+				radius * cos((theta_deg - theta_deg_step * 0.5) * DEG_TO_RAD)));
+			vertices.push_back(glm::vec3(
+				radius * sin((theta_deg + theta_deg_step * 0.5) * DEG_TO_RAD) * cos((phi_deg + phi_deg_step * 0.5) * DEG_TO_RAD),
+				radius * sin((theta_deg + theta_deg_step * 0.5) * DEG_TO_RAD) * sin((phi_deg + phi_deg_step * 0.5) * DEG_TO_RAD),
+				radius * cos((theta_deg + theta_deg_step * 0.5) * DEG_TO_RAD)));
+			vertices.push_back(glm::vec3(
+				radius * sin((theta_deg + theta_deg_step * 0.5) * DEG_TO_RAD) * cos((phi_deg - phi_deg_step * 0.5) * DEG_TO_RAD),
+				radius * sin((theta_deg + theta_deg_step * 0.5) * DEG_TO_RAD) * sin((phi_deg - phi_deg_step * 0.5) * DEG_TO_RAD),
+				radius * cos((theta_deg + theta_deg_step * 0.5) * DEG_TO_RAD)));
+
+			this->face.addVertices(vertices);
+
+			this->face.addIndex(index + 0); this->face.addIndex(index + 1); this->face.addIndex(index + 3);
+			this->face.addIndex(index + 0); this->face.addIndex(index + 3); this->face.addIndex(index + 2);
+
+			if (noise_value_1 > 0.45 && noise_value_1 < 0.55) {
+
+				this->line.addVertex(vertices[0]); this->line.addVertex(vertices[1]);
+				this->line.addIndex(this->line.getNumVertices() - 1); this->line.addIndex(this->line.getNumVertices() - 2);
+			}
+
+			if (noise_value_2 > 0.45 && noise_value_2 < 0.55) {
+
+				this->line.addVertex(vertices[0]); this->line.addVertex(vertices[2]);
+				this->line.addIndex(this->line.getNumVertices() - 1); this->line.addIndex(this->line.getNumVertices() - 2);
+			}
+
+			if (noise_value_3 > 0.45 && noise_value_3 < 0.55) {
+
+				this->line.addVertex(vertices[1]); this->line.addVertex(vertices[3]);
+				this->line.addIndex(this->line.getNumVertices() - 1); this->line.addIndex(this->line.getNumVertices() - 2);
+			}
+
+			if (noise_value_4 > 0.45 && noise_value_4 < 0.55) {
+
+				this->line.addVertex(vertices[2]); this->line.addVertex(vertices[3]);
+				this->line.addIndex(this->line.getNumVertices() - 1); this->line.addIndex(this->line.getNumVertices() - 2);
+			}
+		}
+	}
+
+	radius = ofGetFrameNum() % 60 < 30 ? ofMap(ofGetFrameNum() % 60, 0, 30, 250, 150) : ofMap(ofGetFrameNum() % 60, 30, 60, 150, 250);
+
+	for (float phi_deg = 0; phi_deg < 360; phi_deg += phi_deg_step) {
+
+		for (float theta_deg = 0; theta_deg <= 180; theta_deg += theta_deg_step) {
+
+			auto noise_value = ofNoise(
+				noise_radius * cos(phi_deg * DEG_TO_RAD) * noise_gap,
+				noise_radius * sin(phi_deg * DEG_TO_RAD) * noise_gap,
+				noise_radius * cos(theta_deg * DEG_TO_RAD) * noise_gap,
+				ofGetFrameNum() * noise_step);
+
+			if (noise_value < 0.45 || noise_value > 0.55) { continue; }
+
+			auto noise_value_1 = ofNoise(
+				noise_radius * cos(phi_deg * DEG_TO_RAD) * noise_gap,
+				noise_radius * sin(phi_deg * DEG_TO_RAD) * noise_gap,
+				noise_radius * cos((theta_deg - theta_deg_step) * DEG_TO_RAD) * noise_gap,
+				ofGetFrameNum() * noise_step);
+			auto noise_value_2 = ofNoise(
+				noise_radius * cos((phi_deg + phi_deg_step) * DEG_TO_RAD) * noise_gap,
+				noise_radius * sin((phi_deg + phi_deg_step) * DEG_TO_RAD) * noise_gap,
+				noise_radius * cos(theta_deg * DEG_TO_RAD) * noise_gap,
+				ofGetFrameNum() * noise_step);
+			auto noise_value_3 = ofNoise(
+				noise_radius * cos((phi_deg - phi_deg_step) * DEG_TO_RAD) * noise_gap,
+				noise_radius * sin((phi_deg - phi_deg_step) * DEG_TO_RAD) * noise_gap,
+				noise_radius * cos(theta_deg * DEG_TO_RAD) * noise_gap,
+				ofGetFrameNum() * noise_step);
+			auto noise_value_4 = ofNoise(
+				noise_radius * cos(phi_deg * DEG_TO_RAD) * noise_gap,
+				noise_radius * sin(phi_deg * DEG_TO_RAD) * noise_gap,
+				noise_radius * cos((theta_deg + theta_deg_step) * DEG_TO_RAD) * noise_gap,
+				ofGetFrameNum() * noise_step);
+
+			auto index = this->face.getNumVertices();
+			vector<glm::vec3> vertices;
+
+			vertices.push_back(glm::vec3(
+				radius * sin((theta_deg - theta_deg_step * 0.5) * DEG_TO_RAD) * cos((phi_deg + phi_deg_step * 0.5) * DEG_TO_RAD),
+				radius * sin((theta_deg - theta_deg_step * 0.5) * DEG_TO_RAD) * sin((phi_deg + phi_deg_step * 0.5) * DEG_TO_RAD),
+				radius * cos((theta_deg - theta_deg_step * 0.5) * DEG_TO_RAD)));
+			vertices.push_back(glm::vec3(
+				radius * sin((theta_deg - theta_deg_step * 0.5) * DEG_TO_RAD) * cos((phi_deg - phi_deg_step * 0.5) * DEG_TO_RAD),
+				radius * sin((theta_deg - theta_deg_step * 0.5) * DEG_TO_RAD) * sin((phi_deg - phi_deg_step * 0.5) * DEG_TO_RAD),
+				radius * cos((theta_deg - theta_deg_step * 0.5) * DEG_TO_RAD)));
+			vertices.push_back(glm::vec3(
+				radius * sin((theta_deg + theta_deg_step * 0.5) * DEG_TO_RAD) * cos((phi_deg + phi_deg_step * 0.5) * DEG_TO_RAD),
+				radius * sin((theta_deg + theta_deg_step * 0.5) * DEG_TO_RAD) * sin((phi_deg + phi_deg_step * 0.5) * DEG_TO_RAD),
+				radius * cos((theta_deg + theta_deg_step * 0.5) * DEG_TO_RAD)));
+			vertices.push_back(glm::vec3(
+				radius * sin((theta_deg + theta_deg_step * 0.5) * DEG_TO_RAD) * cos((phi_deg - phi_deg_step * 0.5) * DEG_TO_RAD),
+				radius * sin((theta_deg + theta_deg_step * 0.5) * DEG_TO_RAD) * sin((phi_deg - phi_deg_step * 0.5) * DEG_TO_RAD),
+				radius * cos((theta_deg + theta_deg_step * 0.5) * DEG_TO_RAD)));
+
+			this->face.addVertices(vertices);
+
+			this->face.addIndex(index + 0); this->face.addIndex(index + 1); this->face.addIndex(index + 3);
+			this->face.addIndex(index + 0); this->face.addIndex(index + 3); this->face.addIndex(index + 2);
+
+			if (noise_value_1 < 0.45 || noise_value_1 > 0.55) {
+
+				this->line.addVertex(vertices[0]); this->line.addVertex(vertices[1]);
+				this->line.addIndex(this->line.getNumVertices() - 1); this->line.addIndex(this->line.getNumVertices() - 2);
+			}
+
+			if (noise_value_2 < 0.45 || noise_value_2 > 0.55) {
+
+				this->line.addVertex(vertices[0]); this->line.addVertex(vertices[2]);
+				this->line.addIndex(this->line.getNumVertices() - 1); this->line.addIndex(this->line.getNumVertices() - 2);
+			}
+
+			if (noise_value_3 < 0.45 || noise_value_3 > 0.55) {
+
+				this->line.addVertex(vertices[1]); this->line.addVertex(vertices[3]);
+				this->line.addIndex(this->line.getNumVertices() - 1); this->line.addIndex(this->line.getNumVertices() - 2);
+			}
+
+			if (noise_value_4 < 0.45 || noise_value_4 > 0.55) {
+
+				this->line.addVertex(vertices[2]); this->line.addVertex(vertices[3]);
+				this->line.addIndex(this->line.getNumVertices() - 1); this->line.addIndex(this->line.getNumVertices() - 2);
+			}
+		}
+	}
 }
 
 //--------------------------------------------------------------
@@ -22,78 +205,19 @@ void ofApp::draw() {
 
 	this->cam.begin();
 	ofRotateX(270);
-	ofRotateZ(ofGetFrameNum() * 0.72);
-	ofTranslate(0, 0, -360 * 2);
+	ofRotateZ(ofGetFrameNum() * -0.666666);
 
-	float v_span = 0.5;
-	float u_span = 180;
-	
-	float z_span = 1;
-	ofMesh face, line;
-	line.setMode(ofPrimitiveMode::OF_PRIMITIVE_LINES);
+	ofSetColor(0);
+	this->face.draw();
 
-	ofColor face_color, line_color;
-	for (float v_start = 0; v_start < 360; v_start += 120) {
-
-		float z = 360 * -2;
-		float noise_seed = ofRandom(1000);
-		line_color.setHsb(ofMap(v_start, 0, 360, 0, 255), 255, 255);
-		face_color.setHsb(ofMap(v_start, 0, 360, 0, 255), 255, 255, 64);
-
-		for (float v = v_start; v <= 360 * 4; v += v_span) {
-
-			bool flag = true;
-			float u_start = ofMap(ofNoise(noise_seed, z * 0.0025, ofGetFrameNum() * 0.005), 0, 1, -720, 720);
-			float next_u = ofMap(ofNoise(noise_seed, (z + z_span) * 0.0025, ofGetFrameNum() * 0.005), 0, 1, -720, 720);
-			for (float u = u_start; u < u_start + 360; u += u_span) {
-
-				if (flag) {
-
-					face.addVertex(this->make_point(200, 50, u, v) + glm::vec3(0, 0, z));
-					face.addVertex(this->make_point(200, 50, u + u_span, v) + glm::vec3(0, 0, z));
-					face.addVertex(this->make_point(200, 50, next_u + u_span, v + v_span) + glm::vec3(0, 0, z + z_span));
-					face.addVertex(this->make_point(200, 50, next_u, v + v_span) + glm::vec3(0, 0, z + z_span));
-
-					line.addVertex(this->make_point(200, 50, u, v) + glm::vec3(0, 0, z));
-					line.addVertex(this->make_point(200, 50, u + u_span, v) + glm::vec3(0, 0, z));
-					line.addVertex(this->make_point(200, 50, next_u + u_span, v + v_span) + glm::vec3(0, 0, z + z_span));
-					line.addVertex(this->make_point(200, 50, next_u, v + v_span) + glm::vec3(0, 0, z + z_span));
-
-					
-
-					face.addColor(face_color);
-					face.addColor(face_color);
-					face.addColor(face_color);
-					face.addColor(face_color);
-
-					line.addColor(line_color);
-					line.addColor(line_color);
-					line.addColor(line_color);
-					line.addColor(line_color);
-
-					face.addIndex(face.getNumVertices() - 1); face.addIndex(face.getNumVertices() - 2); face.addIndex(face.getNumVertices() - 3);
-					face.addIndex(face.getNumVertices() - 1); face.addIndex(face.getNumVertices() - 3); face.addIndex(face.getNumVertices() - 4);
-
-					line.addIndex(line.getNumVertices() - 1); line.addIndex(line.getNumVertices() - 4);
-					line.addIndex(line.getNumVertices() - 2); line.addIndex(line.getNumVertices() - 3);
-				}
-
-				next_u += u_span;
-				flag = !flag;
-			}
-
-			z += z_span;
-		}
-	}
-
-	face.drawFaces();
-	line.drawWireframe();
+	ofSetColor(255);
+	this->line.draw();
 
 	this->cam.end();
 
 	/*
 	// ffmpeg -i img_%04d.jpg aaa.mp4
-	int start = 500;
+	int start = 2;
 	if (ofGetFrameNum() > start) {
 
 		std::ostringstream os;
@@ -107,21 +231,6 @@ void ofApp::draw() {
 		}
 	}
 	*/
-}
-
-//--------------------------------------------------------------
-glm::vec3 ofApp::make_point(float R, float r, float u, float v) {
-
-	// 数学デッサン教室 描いて楽しむ数学たち　P.31
-
-	u *= DEG_TO_RAD;
-	v *= DEG_TO_RAD;
-
-	auto x = (R + r * cos(u)) * cos(v);
-	auto y = (R + r * cos(u)) * sin(v);
-	auto z = r * sin(u);
-
-	return glm::vec3(x, y, z);
 }
 
 //--------------------------------------------------------------
