@@ -6,7 +6,7 @@ void ofApp::setup() {
 	ofSetFrameRate(25);
 	ofSetWindowTitle("openFrameworks");
 
-	ofBackground(239);
+	ofBackground(39);
 	ofEnableDepthTest();
 	ofSetLineWidth(3);
 
@@ -21,14 +21,13 @@ void ofApp::update() {
 	this->face.clear();
 	this->line.clear();
 
-	float phi_deg_step = 2.5;
-	float theta_deg_step = 2.5;
+	float phi_deg_step = 0.25;
+	float theta_deg_step = 0.25;
 	float noise_radius = 1000;
-	float noise_gap = 0.015;
-	float noise_step = 0.05;
+	float noise_gap = 0.0015;
+	float noise_step = 0.005;
 
-	auto radius = ofGetFrameNum() % 60 < 30 ? ofMap(ofGetFrameNum() % 60, 0, 30, 150, 250) : ofMap(ofGetFrameNum() % 60, 30, 60, 250, 150);
-
+	auto radius = 130;
 	for (float phi_deg = 0; phi_deg < 360; phi_deg += phi_deg_step) {
 
 		for (float theta_deg = 0; theta_deg <= 180; theta_deg += theta_deg_step) {
@@ -113,8 +112,7 @@ void ofApp::update() {
 		}
 	}
 
-	radius = ofGetFrameNum() % 60 < 30 ? ofMap(ofGetFrameNum() % 60, 0, 30, 250, 150) : ofMap(ofGetFrameNum() % 60, 30, 60, 150, 250);
-
+	radius = 270;
 	for (float phi_deg = 0; phi_deg < 360; phi_deg += phi_deg_step) {
 
 		for (float theta_deg = 0; theta_deg <= 180; theta_deg += theta_deg_step) {
