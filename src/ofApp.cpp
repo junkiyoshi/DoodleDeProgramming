@@ -6,7 +6,7 @@ void ofApp::setup() {
 	ofSetFrameRate(25);
 	ofSetWindowTitle("openframeworks");
 
-	ofBackground(239);
+	ofBackground(39);
 	ofSetLineWidth(1.25);
 	ofEnableDepthTest();
 }
@@ -20,20 +20,20 @@ void ofApp::update() {
 void ofApp::draw() {
 
 	this->cam.begin();
-	ofRotateX(360 - 60);
+	ofRotateX(90);
 
 	float R = 200;
 	float r = 50;
-	float u_span = 10;
+	float u_span = 90;
 
 	ofMesh face, line;
 	line.setMode(ofPrimitiveMode::OF_PRIMITIVE_LINES);
 
-	ofColor face_color(0), line_color(255, 255, 0);
-	for (int r = 45; r > 0; r -= 5) {
+	ofColor face_color(0), line_color(255, 0, 0);
+	for (int r = 90; r > 0; r -= 5) {
 
 		int v_start = ofMap(ofNoise(r * 0.005 + ofGetFrameNum() * 0.025), 0, 1, -720, 720);
-		int v_len = ofMap(r, 5, 45, 180, 10);
+		int v_len = 10;
 		int v_end = v_start + v_len;
 		int v_span = 2;
 
@@ -80,7 +80,7 @@ void ofApp::draw() {
 
 	/*
 	// ffmpeg -i img_%04d.jpg aaa.mp4
-	int start = 150;
+	int start = 500;
 	if (ofGetFrameNum() > start) {
 
 		std::ostringstream os;
