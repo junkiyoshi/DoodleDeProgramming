@@ -6,7 +6,7 @@ void ofApp::setup() {
 	ofSetFrameRate(25);
 	ofSetWindowTitle("openFrameworks");
 
-	ofBackground(239);
+	ofBackground(39);
 	ofSetLineWidth(2);
 	ofEnableDepthTest();
 
@@ -30,7 +30,7 @@ void ofApp::update() {
 	float noise_radius = 300;
 	
 	float tmp_noise_param = this->noise_param;
-	for (float radius = 100; radius <= 320; radius += 5) {
+	for (float radius = 250; radius <= 500; radius += 5) {
 
 		tmp_noise_param += 0.01;
 		for (float deg = 0; deg < 360; deg += deg_span) {
@@ -64,13 +64,12 @@ void ofApp::update() {
 				this->face.addIndex(index + 0); this->face.addIndex(index + 1); this->face.addIndex(index + 3);
 				this->face.addIndex(index + 0); this->face.addIndex(index + 2); this->face.addIndex(index + 3);
 
-				ofColor face_color(0);
+				ofColor face_color(255), line_color(0);
 				for (int i = 0; i < 4; i++) {
 
 					this->face.addColor(face_color);
 				}
 
-				ofColor line_color(255);
 				if (noise_1 <= threshold_1 || noise_1 >= threshold_2) {
 
 					this->line.addVertex(vertices[0]);
@@ -128,7 +127,6 @@ void ofApp::draw() {
 
 	this->cam.begin();
 	ofRotateX(90);
-	ofRotateZ(ofGetFrameNum() * 0.72);
 
 	this->line.draw();
 	this->face.draw();
