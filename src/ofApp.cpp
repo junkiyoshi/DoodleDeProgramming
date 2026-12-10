@@ -6,7 +6,7 @@ void ofApp::setup() {
 	ofSetFrameRate(25);
 	ofSetWindowTitle("openFrameworks");
 
-	ofBackground(239);
+	ofBackground(39);
 	ofEnableDepthTest();
 
 	auto radius = 6;
@@ -57,7 +57,7 @@ void ofApp::update() {
 	for (int i = 0; i < 1; i++) {
 
 		int deg_start = ofMap(ofNoise(ofRandom(1000), ofGetFrameNum() * 0.005), 0, 1, -360, 360);
-		int radius = ofMap(ofNoise(ofRandom(1000), ofGetFrameNum() * 0.01), 0, 1, 0, 400);
+		int radius = ofMap(ofNoise(ofRandom(1000), ofGetFrameNum() * 0.01), 0, 1, 0, 180);
 
 		for (int deg = deg_start; deg < deg_start + 360; deg += 45) {
 
@@ -91,7 +91,6 @@ void ofApp::update() {
 void ofApp::draw() {
 
 	this->cam.begin();
-	ofRotateX(90);
 
 	this->face.draw();
 	this->frame.draw();
@@ -128,36 +127,29 @@ void ofApp::setHexagonToMesh(ofMesh& face_target, ofMesh& frame_target, glm::vec
 		auto face_index = face_target.getNumVertices();
 
 		vector<glm::vec3> vertices;
-		vertices.push_back(location + glm::vec3(0, 0, -height * 0.5));
-		vertices.push_back(location + glm::vec3(face_radius * cos(deg * DEG_TO_RAD), face_radius * sin(deg * DEG_TO_RAD), -height * 0.5));
-		vertices.push_back(location + glm::vec3(face_radius * cos((deg + 60) * DEG_TO_RAD), face_radius * sin((deg + 60) * DEG_TO_RAD), -height * 0.5));
+		vertices.push_back(location + glm::vec3(0, 0, 0));
+		vertices.push_back(location + glm::vec3(face_radius * cos(deg * DEG_TO_RAD), face_radius * sin(deg * DEG_TO_RAD), 0));
+		vertices.push_back(location + glm::vec3(face_radius * cos((deg + 60) * DEG_TO_RAD), face_radius * sin((deg + 60) * DEG_TO_RAD), 0));
 		vertices.push_back(location + glm::vec3(0, 0, height * 0.5));
-		vertices.push_back(location + glm::vec3(face_radius * cos((deg + 60) * DEG_TO_RAD), face_radius * sin((deg + 60) * DEG_TO_RAD), height * 0.5));
-		vertices.push_back(location + glm::vec3(face_radius * cos(deg * DEG_TO_RAD), face_radius * sin(deg * DEG_TO_RAD), height * 0.5));
 
 		face_target.addVertices(vertices);
 
 		face_target.addIndex(face_index + 0); face_target.addIndex(face_index + 1); face_target.addIndex(face_index + 2);
-		face_target.addIndex(face_index + 3); face_target.addIndex(face_index + 4); face_target.addIndex(face_index + 5);
-		face_target.addIndex(face_index + 1); face_target.addIndex(face_index + 2); face_target.addIndex(face_index + 4);
-		face_target.addIndex(face_index + 1); face_target.addIndex(face_index + 4); face_target.addIndex(face_index + 5);
+		face_target.addIndex(face_index + 3); face_target.addIndex(face_index + 1); face_target.addIndex(face_index + 2);
 
 		auto frame_index = frame_target.getNumVertices();
 
 		vertices.clear();
-		vertices.push_back(location + glm::vec3(0, 0, -height * 0.5));
-		vertices.push_back(location + glm::vec3(radius * cos(deg * DEG_TO_RAD), radius * sin(deg * DEG_TO_RAD), -height * 0.5));
-		vertices.push_back(location + glm::vec3(radius * cos((deg + 60) * DEG_TO_RAD), radius * sin((deg + 60) * DEG_TO_RAD), -height * 0.5));
+		vertices.push_back(location + glm::vec3(0, 0, 0));
+		vertices.push_back(location + glm::vec3(face_radius * cos(deg * DEG_TO_RAD), face_radius * sin(deg * DEG_TO_RAD), 0));
+		vertices.push_back(location + glm::vec3(face_radius * cos((deg + 60) * DEG_TO_RAD), face_radius * sin((deg + 60) * DEG_TO_RAD), 0));
 		vertices.push_back(location + glm::vec3(0, 0, height * 0.5));
-		vertices.push_back(location + glm::vec3(radius * cos((deg + 60) * DEG_TO_RAD), radius * sin((deg + 60) * DEG_TO_RAD), height * 0.5));
-		vertices.push_back(location + glm::vec3(radius * cos(deg * DEG_TO_RAD), radius * sin(deg * DEG_TO_RAD), height * 0.5));
 
 		frame_target.addVertices(vertices);
 
 		frame_target.addIndex(frame_index + 1); frame_target.addIndex(frame_index + 2);
-		frame_target.addIndex(frame_index + 4); frame_target.addIndex(frame_index + 5);
-		frame_target.addIndex(frame_index + 1); frame_target.addIndex(frame_index + 5);
-		frame_target.addIndex(frame_index + 2); frame_target.addIndex(frame_index + 4);
+		frame_target.addIndex(frame_index + 1); frame_target.addIndex(frame_index + 3);
+		frame_target.addIndex(frame_index + 2); frame_target.addIndex(frame_index + 3);
 
 		for (int i = 0; i < vertices.size(); i++) {
 
