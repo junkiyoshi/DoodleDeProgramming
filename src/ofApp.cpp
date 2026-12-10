@@ -4,98 +4,61 @@
 void ofApp::setup() {
 
 	ofSetFrameRate(25);
-	ofSetWindowTitle("openFrameworks");
+	ofSetWindowTitle("openframeworks");
 
-	ofBackground(39);
-	ofEnableDepthTest();
-
-	auto radius = 6;
-	auto x_span = radius * sqrt(3);
-	auto flg = true;
-	for (float y = -500; y < 500; y += radius * 1.5) {
-
-		for (float x = -500; x < 500; x += x_span) {
-
-			glm::vec3 location;
-			if (flg) {
-
-				location = glm::vec3(x, y, 0);
-			}
-			else {
-
-				location = glm::vec3(x + (x_span / 2), y, 0);
-			}
-
-			this->location_list.push_back(location);
-			this->life_list.push_back(0);
-			this->noise_param_list.push_back(ofRandom(1000));
-		}
-		flg = !flg;
-	}
-
-	this->frame.setMode(ofPrimitiveMode::OF_PRIMITIVE_LINES);
+	ofBackground(239);
+	ofSetLineWidth(1);
+	ofNoFill();
+	ofEnableBlendMode(ofBlendMode::OF_BLENDMODE_MULTIPLY);
 }
 
 //--------------------------------------------------------------
 void ofApp::update() {
 
 	ofSeedRandom(39);
-
-	this->face.clear();
-	this->frame.clear();
-	this->noise_location_list.clear();
-
-	for (int i = 0; i < this->location_list.size(); i++) {
-
-		this->life_list[i] = this->life_list[i] > 0 ? this->life_list[i] - 0.005 : 0;
-		if (this->life_list[i] > 0) {
-
-			this->noise_param_list[i] += ofMap(this->life_list[i], 0, 100, 0.05, 0.1);
-		}
-	}
-
-	for (int i = 0; i < 1; i++) {
-
-		int deg_start = ofMap(ofNoise(ofRandom(1000), ofGetFrameNum() * 0.005), 0, 1, -360, 360);
-		int radius = ofMap(ofNoise(ofRandom(1000), ofGetFrameNum() * 0.01), 0, 1, 0, 180);
-
-		for (int deg = deg_start; deg < deg_start + 360; deg += 45) {
-
-			auto noise_location = glm::vec3(radius * cos(deg * DEG_TO_RAD), radius * sin(deg * DEG_TO_RAD), 0);
-			this->noise_location_list.push_back(noise_location);
-			for (int i = 0; i < this->location_list.size(); i++) {
-
-				if (glm::distance(noise_location, this->location_list[i]) < 15) {
-
-					this->life_list[i] = this->life_list[i] < 200 ? this->life_list[i] + 8 : 200;
-				}
-			}
-		}
-	}
-
-	for (int i = 0; i < this->location_list.size(); i++) {
-
-		auto height = ofMap(this->life_list[i], 0, 200, 0.f, 600);
-		if (this->life_list[i] > 10) {
-
-			this->setHexagonToMesh(this->face, this->frame, this->location_list[i], 6, height);
-		}
-		else if (this->life_list[i] > 0) {
-
-			this->setHexagonToMesh(this->face, this->frame, this->location_list[i], ofMap(this->life_list[i], 0, 10, 0, 6), height);
-		}
-	}
 }
 
 //--------------------------------------------------------------
 void ofApp::draw() {
 
-	this->cam.begin();
+	ofTranslate(ofGetWidth() * 0.5, ofGetHeight() * 0.5);
 
-	this->face.draw();
-	this->frame.draw();
+	vector<ofColor> color_list;
+	ofColor color;
+	for (int i = 0; i < 8; i++) {
 
-	this->cam.end();
+		color.setHsb(ofMap(i, 0, 8, 0, 255), 255, 200);
+		color_list.push_back(color);
+	}
+
+	auto radius = 250;
+	auto rotate_deg = ofGetFrameNum() % 360;
+	auto rotate_location = glm::vec2(radius * cos(rotate_deg * DEG_TO_RAD), radius * sin(rotate_deg * DEG_TO_RAD));
+
+	for (int k = 0; k < color_list.size(); k++) {
+
+		auto noise_seed = ofRandom(1000);
+
+		ofSetColor(color_list[k]);
+		ofBeginShape();
+		for (int deg = 0; deg < 360; deg += 1) {
+
+			auto location = glm::vec2(radius * cos(deg * DEG_TO_RAD), radius * sin(deg * DEG_TO_RAD));
+			auto distance = glm::distance(location, rotate_location);
+			if (distance < radius * 1) {
+
+				auto noise_radius = ofMap(ofNoise(noise_seed, location.x * 0.005, location.y * 0.005, ofGetFrameNum() * 0.005), 0, 1, radius - 125, radius + 125);
+				auto noise_location = glm::vec2(noise_radius * cos(deg * DEG_TO_RAD), noise_radius * sin(deg * DEG_TO_RAD));
+				auto gap = location - noise_location;
+				ofVertex(location + gap * ofMap(distance, 0, radius * 1, 1, 0));
+			}
+			else {
+
+				ofVertex(location);
+			}
+		}
+		ofEndShape(true);
+	}
 
 	/*
 	// ffmpeg -i img_%04d.jpg aaa.mp4
@@ -113,50 +76,6 @@ void ofApp::draw() {
 		}
 	}
 	*/
-}
-
-//--------------------------------------------------------------
-void ofApp::setHexagonToMesh(ofMesh& face_target, ofMesh& frame_target, glm::vec3 location, float radius, float height) {
-
-	ofColor face_color = ofColor(0);
-	ofColor frame_color = ofColor(255);
-
-	for (int deg = 90; deg < 450; deg += 60) {
-
-		auto face_radius = radius - 0.5;
-		auto face_index = face_target.getNumVertices();
-
-		vector<glm::vec3> vertices;
-		vertices.push_back(location + glm::vec3(0, 0, 0));
-		vertices.push_back(location + glm::vec3(face_radius * cos(deg * DEG_TO_RAD), face_radius * sin(deg * DEG_TO_RAD), 0));
-		vertices.push_back(location + glm::vec3(face_radius * cos((deg + 60) * DEG_TO_RAD), face_radius * sin((deg + 60) * DEG_TO_RAD), 0));
-		vertices.push_back(location + glm::vec3(0, 0, height * 0.5));
-
-		face_target.addVertices(vertices);
-
-		face_target.addIndex(face_index + 0); face_target.addIndex(face_index + 1); face_target.addIndex(face_index + 2);
-		face_target.addIndex(face_index + 3); face_target.addIndex(face_index + 1); face_target.addIndex(face_index + 2);
-
-		auto frame_index = frame_target.getNumVertices();
-
-		vertices.clear();
-		vertices.push_back(location + glm::vec3(0, 0, 0));
-		vertices.push_back(location + glm::vec3(face_radius * cos(deg * DEG_TO_RAD), face_radius * sin(deg * DEG_TO_RAD), 0));
-		vertices.push_back(location + glm::vec3(face_radius * cos((deg + 60) * DEG_TO_RAD), face_radius * sin((deg + 60) * DEG_TO_RAD), 0));
-		vertices.push_back(location + glm::vec3(0, 0, height * 0.5));
-
-		frame_target.addVertices(vertices);
-
-		frame_target.addIndex(frame_index + 1); frame_target.addIndex(frame_index + 2);
-		frame_target.addIndex(frame_index + 1); frame_target.addIndex(frame_index + 3);
-		frame_target.addIndex(frame_index + 2); frame_target.addIndex(frame_index + 3);
-
-		for (int i = 0; i < vertices.size(); i++) {
-
-			face_target.addColor(face_color);
-			frame_target.addColor(frame_color);
-		}
-	}
 }
 
 //--------------------------------------------------------------
