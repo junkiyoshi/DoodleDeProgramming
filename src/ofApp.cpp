@@ -6,10 +6,10 @@ void ofApp::setup() {
 	ofSetFrameRate(25);
 	ofSetWindowTitle("openframeworks");
 
-	ofBackground(239);
-	ofSetLineWidth(1);
+	ofBackground(39);
+	ofSetLineWidth(2);
 	ofNoFill();
-	ofEnableBlendMode(ofBlendMode::OF_BLENDMODE_MULTIPLY);
+	ofEnableBlendMode(ofBlendMode::OF_BLENDMODE_ADD);
 }
 
 //--------------------------------------------------------------
@@ -25,14 +25,14 @@ void ofApp::draw() {
 
 	vector<ofColor> color_list;
 	ofColor color;
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < 16; i++) {
 
-		color.setHsb(ofMap(i, 0, 8, 0, 255), 255, 200);
+		color.setHsb(ofMap(i, 0, 16, 0, 255), 200, 255);
 		color_list.push_back(color);
 	}
 
 	auto radius = 250;
-	auto rotate_deg = ofGetFrameNum() % 360;
+	auto rotate_deg = (ofGetFrameNum() * 5) % 360;
 	auto rotate_location = glm::vec2(radius * cos(rotate_deg * DEG_TO_RAD), radius * sin(rotate_deg * DEG_TO_RAD));
 
 	for (int k = 0; k < color_list.size(); k++) {
@@ -45,12 +45,12 @@ void ofApp::draw() {
 
 			auto location = glm::vec2(radius * cos(deg * DEG_TO_RAD), radius * sin(deg * DEG_TO_RAD));
 			auto distance = glm::distance(location, rotate_location);
-			if (distance < radius * 1) {
+			if (distance < radius * 2) {
 
-				auto noise_radius = ofMap(ofNoise(noise_seed, location.x * 0.005, location.y * 0.005, ofGetFrameNum() * 0.005), 0, 1, radius - 125, radius + 125);
+				auto noise_radius = ofMap(ofNoise(noise_seed, location.x * 0.0025, location.y * 0.0025, ofGetFrameNum() * 0.005), 0, 1, radius - 125, radius + 125);
 				auto noise_location = glm::vec2(noise_radius * cos(deg * DEG_TO_RAD), noise_radius * sin(deg * DEG_TO_RAD));
 				auto gap = location - noise_location;
-				ofVertex(location + gap * ofMap(distance, 0, radius * 1, 1, 0));
+				ofVertex(location + gap * ofMap(distance, 0, radius * 2, 1, 0));
 			}
 			else {
 
