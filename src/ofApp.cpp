@@ -4,61 +4,111 @@
 void ofApp::setup() {
 
 	ofSetFrameRate(25);
-	ofSetWindowTitle("openframeworks");
+	ofSetWindowTitle("openFrameworks");
 
-	ofBackground(39);
-	ofSetLineWidth(2);
-	ofNoFill();
-	ofEnableBlendMode(ofBlendMode::OF_BLENDMODE_ADD);
+	ofBackground(239);
+	ofEnableDepthTest();
+
+	this->base_radius = 165;
+	this->ico_sphere = ofIcoSpherePrimitive(this->base_radius, 0);
+	this->frame.setMode(ofPrimitiveMode::OF_PRIMITIVE_LINES);
+
+	this->noise_param = ofRandom(1000);
 }
 
 //--------------------------------------------------------------
 void ofApp::update() {
 
 	ofSeedRandom(39);
+
+	this->face.clear();
+	this->frame.clear();
+
+	int radius_start = this->base_radius;
+	int radius_max = this->base_radius * 5;
+	
+	auto noise_seed_x = ofRandom(1000);
+	auto noise_seed_y = ofRandom(1000);
+	auto noise_seed_z = ofRandom(1000);
+
+	for (auto& triangle : this->ico_sphere.getMesh().getUniqueFaces()) {
+
+		auto noise_value = ofNoise(glm::vec4(triangle.getVertex(0) * 2, this->noise_param * 2.5));
+		int radius_end = radius_max;
+
+		this->frame.addVertex(glm::vec3());
+
+		for (int radius = radius_start; radius <= radius_end; radius += 1) {
+
+			auto mesh_index = this->face.getNumVertices();
+			auto frame_index = this->frame.getNumVertices();
+
+			auto param = ofMap(radius, radius_start, radius_max, 0, PI * 1.5);
+
+			auto angle_x = ofMap(ofNoise(noise_seed_x, radius * 0.0001 + this->noise_param), 0, 1, -param, param);
+			auto rotation_x = glm::rotate(glm::mat4(), angle_x, glm::vec3(1, 0, 0));
+			auto angle_y = ofMap(ofNoise(noise_seed_y, radius * 0.0001 + this->noise_param), 0, 1, -param, param);
+			auto rotation_y = glm::rotate(glm::mat4(), angle_y, glm::vec3(0, 1, 0));
+			auto angle_z = ofMap(ofNoise(noise_seed_z, radius * 0.0001 + this->noise_param), 0, 1, -param, param);
+			auto rotation_z = glm::rotate(glm::mat4(), angle_z, glm::vec3(0, 0, 1));
+
+			glm::vec3 avg = (triangle.getVertex(0) + triangle.getVertex(1) + triangle.getVertex(2)) / 3;
+			glm::vec3 location = glm::normalize(avg) * radius;
+
+			vector<glm::vec3> vertices;
+			vertices.push_back(glm::vec4(location + glm::normalize(triangle.getVertex(0) - avg) * ofMap(radius, radius_start, radius_end, glm::length(triangle.getVertex(0) - avg), 0), 0) * rotation_z * rotation_y * rotation_x);
+			vertices.push_back(glm::vec4(location + glm::normalize(triangle.getVertex(1) - avg) * ofMap(radius, radius_start, radius_end, glm::length(triangle.getVertex(1) - avg), 0), 0) * rotation_z * rotation_y * rotation_x);
+			vertices.push_back(glm::vec4(location + glm::normalize(triangle.getVertex(2) - avg) * ofMap(radius, radius_start, radius_end, glm::length(triangle.getVertex(2) - avg), 0), 0) * rotation_z * rotation_y * rotation_x);
+
+			this->face.addVertices(vertices);
+			this->frame.addVertices(vertices);
+
+			for (int i = 0; i < vertices.size(); i++) {
+
+				this->face.addColor(ofColor(39));
+				this->frame.addColor(ofColor(255));
+			}
+
+			if (radius == radius_start || radius == radius_end) {
+
+				this->face.addIndex(mesh_index + 0); this->face.addIndex(mesh_index + 1); this->face.addIndex(mesh_index + 2);
+
+				this->frame.addIndex(frame_index + 0); this->frame.addIndex(frame_index + 1);
+				this->frame.addIndex(frame_index + 1); this->frame.addIndex(frame_index + 2);
+				this->frame.addIndex(frame_index + 2); this->frame.addIndex(frame_index + 0);
+			}
+
+			if (radius > radius_start) {
+
+				this->face.addIndex(mesh_index + 0); this->face.addIndex(mesh_index + 1); this->face.addIndex(mesh_index - 2);
+				this->face.addIndex(mesh_index + 0); this->face.addIndex(mesh_index - 2); this->face.addIndex(mesh_index - 3);
+
+				this->face.addIndex(mesh_index + 1); this->face.addIndex(mesh_index + 2); this->face.addIndex(mesh_index - 1);
+				this->face.addIndex(mesh_index + 1); this->face.addIndex(mesh_index - 1); this->face.addIndex(mesh_index - 2);
+
+				this->face.addIndex(mesh_index + 2); this->face.addIndex(mesh_index + 0); this->face.addIndex(mesh_index - 3);
+				this->face.addIndex(mesh_index + 2); this->face.addIndex(mesh_index - 3); this->face.addIndex(mesh_index - 1);
+
+				this->frame.addIndex(frame_index + 0); this->frame.addIndex(frame_index - 3);
+				this->frame.addIndex(frame_index + 1); this->frame.addIndex(frame_index - 2);
+				this->frame.addIndex(frame_index + 2); this->frame.addIndex(frame_index - 1);
+			}
+		}
+	}
+
+	this->noise_param += 0.005;
 }
 
 //--------------------------------------------------------------
 void ofApp::draw() {
 
-	ofTranslate(ofGetWidth() * 0.5, ofGetHeight() * 0.5);
+	this->cam.begin();
+	ofRotateY(ofGetFrameNum() * 0.72);
 
-	vector<ofColor> color_list;
-	ofColor color;
-	for (int i = 0; i < 16; i++) {
+	this->frame.drawWireframe();
+	this->face.draw();
 
-		color.setHsb(ofMap(i, 0, 16, 0, 255), 200, 255);
-		color_list.push_back(color);
-	}
-
-	auto radius = 250;
-	auto rotate_deg = (ofGetFrameNum() * 5) % 360;
-	auto rotate_location = glm::vec2(radius * cos(rotate_deg * DEG_TO_RAD), radius * sin(rotate_deg * DEG_TO_RAD));
-
-	for (int k = 0; k < color_list.size(); k++) {
-
-		auto noise_seed = ofRandom(1000);
-
-		ofSetColor(color_list[k]);
-		ofBeginShape();
-		for (int deg = 0; deg < 360; deg += 1) {
-
-			auto location = glm::vec2(radius * cos(deg * DEG_TO_RAD), radius * sin(deg * DEG_TO_RAD));
-			auto distance = glm::distance(location, rotate_location);
-			if (distance < radius * 2) {
-
-				auto noise_radius = ofMap(ofNoise(noise_seed, location.x * 0.0025, location.y * 0.0025, ofGetFrameNum() * 0.005), 0, 1, radius - 125, radius + 125);
-				auto noise_location = glm::vec2(noise_radius * cos(deg * DEG_TO_RAD), noise_radius * sin(deg * DEG_TO_RAD));
-				auto gap = location - noise_location;
-				ofVertex(location + gap * ofMap(distance, 0, radius * 2, 1, 0));
-			}
-			else {
-
-				ofVertex(location);
-			}
-		}
-		ofEndShape(true);
-	}
+	this->cam.end();
 
 	/*
 	// ffmpeg -i img_%04d.jpg aaa.mp4
@@ -71,7 +121,6 @@ void ofApp::draw() {
 		image.grabScreen(0, 0, ofGetWidth(), ofGetHeight());
 		image.saveImage("image/cap/img_" + os.str() + ".jpg");
 		if (ofGetFrameNum() - start >= 25 * 20) {
-
 			std::exit(1);
 		}
 	}
