@@ -6,11 +6,11 @@ void ofApp::setup() {
 	ofSetFrameRate(25);
 	ofSetWindowTitle("openFrameworks");
 
-	ofBackground(239);
+	ofBackground(39);
 	ofEnableDepthTest();
 
 	this->base_radius = 165;
-	this->ico_sphere = ofIcoSpherePrimitive(this->base_radius, 0);
+	this->ico_sphere = ofIcoSpherePrimitive(this->base_radius, 1);
 	this->frame.setMode(ofPrimitiveMode::OF_PRIMITIVE_LINES);
 
 	this->noise_param = ofRandom(1000);
@@ -25,11 +25,7 @@ void ofApp::update() {
 	this->frame.clear();
 
 	int radius_start = this->base_radius;
-	int radius_max = this->base_radius * 5;
-	
-	auto noise_seed_x = ofRandom(1000);
-	auto noise_seed_y = ofRandom(1000);
-	auto noise_seed_z = ofRandom(1000);
+	int radius_max = this->base_radius * 1.5;
 
 	for (auto& triangle : this->ico_sphere.getMesh().getUniqueFaces()) {
 
@@ -38,12 +34,16 @@ void ofApp::update() {
 
 		this->frame.addVertex(glm::vec3());
 
+		auto noise_seed_x = ofRandom(1000);
+		auto noise_seed_y = ofRandom(1000);
+		auto noise_seed_z = ofRandom(1000);
+
 		for (int radius = radius_start; radius <= radius_end; radius += 1) {
 
 			auto mesh_index = this->face.getNumVertices();
 			auto frame_index = this->frame.getNumVertices();
 
-			auto param = ofMap(radius, radius_start, radius_max, 0, PI * 1.5);
+			auto param = ofMap(radius, radius_start, radius_max, 0, PI * 0.05);
 
 			auto angle_x = ofMap(ofNoise(noise_seed_x, radius * 0.0001 + this->noise_param), 0, 1, -param, param);
 			auto rotation_x = glm::rotate(glm::mat4(), angle_x, glm::vec3(1, 0, 0));
@@ -65,8 +65,8 @@ void ofApp::update() {
 
 			for (int i = 0; i < vertices.size(); i++) {
 
-				this->face.addColor(ofColor(39));
-				this->frame.addColor(ofColor(255));
+				this->face.addColor(ofColor(0));
+				this->frame.addColor(ofColor(255, 0, 0));
 			}
 
 			if (radius == radius_start || radius == radius_end) {
@@ -96,14 +96,14 @@ void ofApp::update() {
 		}
 	}
 
-	this->noise_param += 0.005;
+	this->noise_param += 0.015;
 }
 
 //--------------------------------------------------------------
 void ofApp::draw() {
 
 	this->cam.begin();
-	ofRotateY(ofGetFrameNum() * 0.72);
+	ofRotateY(ofGetFrameNum() * 0.36);
 
 	this->frame.drawWireframe();
 	this->face.draw();
@@ -112,7 +112,7 @@ void ofApp::draw() {
 
 	/*
 	// ffmpeg -i img_%04d.jpg aaa.mp4
-	int start = 500;
+	int start = 250;
 	if (ofGetFrameNum() > start) {
 
 		std::ostringstream os;
