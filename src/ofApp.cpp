@@ -4,109 +4,65 @@
 void ofApp::setup() {
 
 	ofSetFrameRate(25);
-	ofSetWindowTitle("openFrameworks");
+	ofSetWindowTitle("openframeworks");
 
-	ofBackground(39);
+	ofBackground(239);
 	ofEnableDepthTest();
 
-	this->base_radius = 165;
-	this->ico_sphere = ofIcoSpherePrimitive(this->base_radius, 1);
-	this->frame.setMode(ofPrimitiveMode::OF_PRIMITIVE_LINES);
-
-	this->noise_param = ofRandom(1000);
+	this->font_size = 70;
+	this->font.loadFont("fonts/Kazesawa-Bold.ttf", this->font_size, true, true, true);
 }
 
 //--------------------------------------------------------------
 void ofApp::update() {
 
 	ofSeedRandom(39);
-
-	this->face.clear();
-	this->frame.clear();
-
-	int radius_start = this->base_radius;
-	int radius_max = this->base_radius * 1.5;
-
-	for (auto& triangle : this->ico_sphere.getMesh().getUniqueFaces()) {
-
-		auto noise_value = ofNoise(glm::vec4(triangle.getVertex(0) * 2, this->noise_param * 2.5));
-		int radius_end = radius_max;
-
-		this->frame.addVertex(glm::vec3());
-
-		auto noise_seed_x = ofRandom(1000);
-		auto noise_seed_y = ofRandom(1000);
-		auto noise_seed_z = ofRandom(1000);
-
-		for (int radius = radius_start; radius <= radius_end; radius += 1) {
-
-			auto mesh_index = this->face.getNumVertices();
-			auto frame_index = this->frame.getNumVertices();
-
-			auto param = ofMap(radius, radius_start, radius_max, 0, PI * 0.05);
-
-			auto angle_x = ofMap(ofNoise(noise_seed_x, radius * 0.0001 + this->noise_param), 0, 1, -param, param);
-			auto rotation_x = glm::rotate(glm::mat4(), angle_x, glm::vec3(1, 0, 0));
-			auto angle_y = ofMap(ofNoise(noise_seed_y, radius * 0.0001 + this->noise_param), 0, 1, -param, param);
-			auto rotation_y = glm::rotate(glm::mat4(), angle_y, glm::vec3(0, 1, 0));
-			auto angle_z = ofMap(ofNoise(noise_seed_z, radius * 0.0001 + this->noise_param), 0, 1, -param, param);
-			auto rotation_z = glm::rotate(glm::mat4(), angle_z, glm::vec3(0, 0, 1));
-
-			glm::vec3 avg = (triangle.getVertex(0) + triangle.getVertex(1) + triangle.getVertex(2)) / 3;
-			glm::vec3 location = glm::normalize(avg) * radius;
-
-			vector<glm::vec3> vertices;
-			vertices.push_back(glm::vec4(location + glm::normalize(triangle.getVertex(0) - avg) * ofMap(radius, radius_start, radius_end, glm::length(triangle.getVertex(0) - avg), 0), 0) * rotation_z * rotation_y * rotation_x);
-			vertices.push_back(glm::vec4(location + glm::normalize(triangle.getVertex(1) - avg) * ofMap(radius, radius_start, radius_end, glm::length(triangle.getVertex(1) - avg), 0), 0) * rotation_z * rotation_y * rotation_x);
-			vertices.push_back(glm::vec4(location + glm::normalize(triangle.getVertex(2) - avg) * ofMap(radius, radius_start, radius_end, glm::length(triangle.getVertex(2) - avg), 0), 0) * rotation_z * rotation_y * rotation_x);
-
-			this->face.addVertices(vertices);
-			this->frame.addVertices(vertices);
-
-			for (int i = 0; i < vertices.size(); i++) {
-
-				this->face.addColor(ofColor(0));
-				this->frame.addColor(ofColor(255, 0, 0));
-			}
-
-			if (radius == radius_start || radius == radius_end) {
-
-				this->face.addIndex(mesh_index + 0); this->face.addIndex(mesh_index + 1); this->face.addIndex(mesh_index + 2);
-
-				this->frame.addIndex(frame_index + 0); this->frame.addIndex(frame_index + 1);
-				this->frame.addIndex(frame_index + 1); this->frame.addIndex(frame_index + 2);
-				this->frame.addIndex(frame_index + 2); this->frame.addIndex(frame_index + 0);
-			}
-
-			if (radius > radius_start) {
-
-				this->face.addIndex(mesh_index + 0); this->face.addIndex(mesh_index + 1); this->face.addIndex(mesh_index - 2);
-				this->face.addIndex(mesh_index + 0); this->face.addIndex(mesh_index - 2); this->face.addIndex(mesh_index - 3);
-
-				this->face.addIndex(mesh_index + 1); this->face.addIndex(mesh_index + 2); this->face.addIndex(mesh_index - 1);
-				this->face.addIndex(mesh_index + 1); this->face.addIndex(mesh_index - 1); this->face.addIndex(mesh_index - 2);
-
-				this->face.addIndex(mesh_index + 2); this->face.addIndex(mesh_index + 0); this->face.addIndex(mesh_index - 3);
-				this->face.addIndex(mesh_index + 2); this->face.addIndex(mesh_index - 3); this->face.addIndex(mesh_index - 1);
-
-				this->frame.addIndex(frame_index + 0); this->frame.addIndex(frame_index - 3);
-				this->frame.addIndex(frame_index + 1); this->frame.addIndex(frame_index - 2);
-				this->frame.addIndex(frame_index + 2); this->frame.addIndex(frame_index - 1);
-			}
-		}
-	}
-
-	this->noise_param += 0.015;
 }
 
 //--------------------------------------------------------------
 void ofApp::draw() {
 
 	this->cam.begin();
-	ofRotateY(ofGetFrameNum() * 0.36);
+	ofTranslate(0, 512 + 1024);
+	ofRotateX(180);
+	ofRotateY(ofGetFrameNum() * 2.88);
 
-	this->frame.drawWireframe();
-	this->face.draw();
+	string word = "End of 9th Year. ";
+	int sample_count = 180;
+	auto noise_param = ofRandom(1000);
+	ofColor color;
+
+	for (int k = 0; k < 360; k += 120) {
+
+		color.setHsb(ofMap(k, 0, 360, 0, 255), 255, 180);
+		ofSetColor(color);
+
+		for (int i = 0; i < word.size() * 3; i++) {
+
+			ofPath chara_path = this->font.getCharacterAsPoints(word[i % word.size()], true, false);
+			vector<ofPolyline> outline = chara_path.getOutline();
+
+			ofFill();
+			ofBeginShape();
+			for (int outline_index = 0; outline_index < outline.size(); outline_index++) {
+
+				if (outline_index != 0) { ofNextContour(true); }
+
+				auto vertices = outline[outline_index].getResampledByCount(sample_count).getVertices();
+				for (auto& vertex : vertices) {
+
+					auto location = vertex - glm::vec3(this->font_size * 0.5, this->font_size * -0.5, 220);
+					auto rotation_y = glm::rotate(glm::mat4(), (i * 12.f + k) * (float)DEG_TO_RAD, glm::vec3(0, 1, 0));
+					auto rotation_z = glm::rotate(glm::mat4(), 35 * (float)DEG_TO_RAD, glm::vec3(0, 0, 1));
+					location = glm::vec4(location, 0) * rotation_z * rotation_y;
+
+					location = location + glm::vec3(0, i * 50, 0);
+					ofVertex(location);
+				}
+			}
+			ofEndShape();
+		}
+	}
 
 	this->cam.end();
 
