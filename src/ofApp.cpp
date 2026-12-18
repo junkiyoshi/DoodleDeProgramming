@@ -6,7 +6,7 @@ void ofApp::setup() {
 	ofSetFrameRate(25);
 	ofSetWindowTitle("openFrameworks");
 
-	ofBackground(239);
+	ofBackground(39);
 	ofSetLineWidth(2);
 	ofEnableDepthTest();
 
@@ -44,27 +44,35 @@ void ofApp::update() {
 	this->face.clear();
 	this->frame.clear();
 
-	auto noise_location = glm::vec3(
-		ofMap(ofNoise(ofRandom(1000), ofGetFrameNum() * 0.01), 0, 1, -360, 360),
-		ofMap(ofNoise(ofRandom(1000), ofGetFrameNum() * 0.01), 0, 1, -360, 360),
-		0);
-
+	auto noise_value = glm::vec2(ofRandom(1000), ofRandom(1000));
 	for (int i = 0; i < this->location_list.size(); i++) {
 
-		if (glm::distance(this->location_list[i], noise_location) < 60) {
+		bool flag = false;
+		for (int k = 0; k < 3; k++) {
 
-			this->life_list[i] = 100;
+			auto noise_location = glm::vec3(
+				ofMap(ofNoise(k, noise_value.x, ofGetFrameNum() * 0.01), 0, 1, -360, 360),
+				ofMap(ofNoise(k, noise_value.y, ofGetFrameNum() * 0.01), 0, 1, -360, 360), 0);
+
+			if (glm::distance(this->location_list[i], noise_location) < 60) {
+
+				this->life_list[i] = 100;
+			}
+			else {
+
+				flag = true;
+			}
 		}
-		else {
+
+		if (flag) {
 
 			this->life_list[i] = this->life_list[i] > 0 ? this->life_list[i] - 2 : 0;
 		}
 	}
 
-
 	for (int i = 0; i < this->location_list.size(); i++) {
 
-		auto height = ofMap(this->life_list[i], 1, 100, 3, 180);
+		auto height = ofMap(this->life_list[i], 0, 100, 150, 5);
 		this->setHexagonToMesh(this->face, this->frame, this->location_list[i], 8, height);
 	}
 }
@@ -99,8 +107,8 @@ void ofApp::draw() {
 //--------------------------------------------------------------
 void ofApp::setHexagonToMesh(ofMesh& face_target, ofMesh& frame_target, glm::vec3 location, float radius, float height) {
 
-	ofColor face_color = ofColor(255);
-	ofColor frame_color = ofColor(0);
+	ofColor face_color = ofColor(ofMap(height, 5, 150, 0, 255));
+	ofColor frame_color = ofColor(100, 100, 255);
 
 	for (int deg = 90; deg < 450; deg += 60) {
 
