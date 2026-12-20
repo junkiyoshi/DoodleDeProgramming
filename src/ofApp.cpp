@@ -6,10 +6,10 @@ void ofApp::setup() {
 	ofSetFrameRate(25);
 	ofSetWindowTitle("openframeworks");
 
-	ofBackground(239);
+	ofBackground(39);
 	ofEnableDepthTest();
 
-	auto ico_sphere = ofIcoSpherePrimitive(300, 4);
+	auto ico_sphere = ofIcoSpherePrimitive(300, 5);
 	this->sphere_mesh = ico_sphere.getMesh();
 }
 
@@ -20,16 +20,17 @@ void ofApp::update() {
 
 	for (auto& vertex : this->draw_sphere_mesh.getVertices()) {
 
-		auto noise_value = ofNoise(glm::vec4(vertex * 0.003, ofGetFrameNum() * 0.02));
+		auto noise_value = ofNoise(glm::vec4(vertex * 0.005, ofGetFrameNum() * 0.0025));
 
 		double noise_param = 1;
 		auto gap = abs(0.5 - noise_value);
-		if (gap < 0.075) {
+		if (gap < 0.05) {
 
-			noise_param = ofMap(gap, 0, 0.075, 1.25, 1);
+			noise_param = ofMap(gap, 0, 0.05, 0, 1);
 		}
 
 		auto noise_radius = 300 * noise_param;
+		if (noise_radius > 350) { noise_radius = 350; }
 
 		vertex = glm::normalize(vertex) * noise_radius;
 	}
@@ -43,10 +44,10 @@ void ofApp::draw() {
 	ofRotateY(ofGetFrameNum() * 0.5);
 	ofRotateX(ofGetFrameNum() * 0.5);
 
-	ofSetColor(0);
+	ofSetColor(255);
 	this->draw_sphere_mesh.draw();
 
-	ofSetColor(255);
+	ofSetColor(0);
 	this->draw_sphere_mesh.drawWireframe();
 
 	this->cam.end();
