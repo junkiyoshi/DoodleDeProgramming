@@ -19,5 +19,5 @@ public:
 	void gotMessage(ofMessage msg) {};
 
 	ofEasyCam cam;
-	ofMesh sphere_mesh, draw_sphere_mesh;
+	ofMesh face, line;
 };
