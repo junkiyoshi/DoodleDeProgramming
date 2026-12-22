@@ -6,9 +6,9 @@ void ofApp::setup() {
 	ofSetFrameRate(25);
 	ofSetWindowTitle("openFrameworks");
 
-	ofBackground(239);
+	ofBackground(39);
 	ofEnableDepthTest();
-	ofSetLineWidth(3);
+	ofEnableBlendMode(ofBlendMode::OF_BLENDMODE_ADD);
 
 	this->line.setMode(ofPrimitiveMode::OF_PRIMITIVE_LINES);
 }
@@ -25,10 +25,12 @@ void ofApp::update() {
 	float theta_deg_step = 2;
 	float noise_span = 0.05;
 
-	auto noise_location = glm::vec3(ofRandom(1000), ofRandom(1000), ofRandom(1000));
+	ofColor color;
+	auto noise_location = glm::vec3(ofRandom(1000) + ofGetFrameNum() * 0.0005, ofRandom(1000) + ofGetFrameNum() * 0.0005, ofRandom(1000) + ofGetFrameNum() * 0.0005);
 	for (float radius = 150; radius <= 250; radius += 10) {
 
-		noise_location += glm::vec3(0.05, 0.05, 0.05);
+		color.setHsb(ofMap(radius, 150, 250, 0, 255), 255, 255);
+		noise_location += glm::vec3(radius * 0.0001, radius * 0.0001, radius * 0.0001);
 		for (float phi_deg = 0; phi_deg < 360; phi_deg += phi_deg_step) {
 
 			for (float theta_deg = 86; theta_deg <= 94; theta_deg += theta_deg_step) {
@@ -129,8 +131,8 @@ void ofApp::update() {
 
 				for (int i = 0; i < vertices.size(); i++) {
 
-					this->face.addColor(ofColor(255));
-					this->line.addColor(ofColor(0));
+					this->face.addColor(ofColor(color, 64));
+					this->line.addColor(color);
 				}
 			}
 		}
