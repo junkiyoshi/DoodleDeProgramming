@@ -6,10 +6,11 @@ void ofApp::setup() {
 	ofSetFrameRate(25);
 	ofSetWindowTitle("openFrameworks");
 
-	ofBackground(39);
+	ofBackground(239);
 	ofEnableDepthTest();
+	ofNoFill();
 
-	this->frame.setMode(ofPrimitiveMode::OF_PRIMITIVE_LINES);
+	this->mesh.setMode(ofPrimitiveMode::OF_PRIMITIVE_LINES);
 }
 
 //--------------------------------------------------------------
@@ -17,111 +18,76 @@ void ofApp::update() {
 
 	ofSeedRandom(39);
 
-	this->face.clear();
-	this->frame.clear();
+	vector<float> min_distance_list;
+	this->mesh.clear();
 
-	float span = 0.5;
-	float threshold_1 = 0.45;
-	float threshold_2 = 0.55;
-	float frame_param = ofGetFrameNum() * 0.03;
-	float coordinate_param = 0.005;
-	float len = 210;
-	float angle;
+	for (int i = 0; i < 1200; i++) {
 
-	float z = 0;
-	ofColor face_color(0), frame_color(255);
+		auto vertex = glm::vec3(
+			ofMap(ofNoise(ofRandom(1000), ofGetFrameNum() * 0.001), 0, 1, -300, 300),
+			ofMap(ofNoise(ofRandom(1000), ofGetFrameNum() * 0.001), 0, 1, -300, 300),
+			ofMap(ofNoise(ofRandom(1000), ofGetFrameNum() * 0.001), 0, 1, -300, 300));
+		this->mesh.addVertex(vertex);
+		min_distance_list.push_back(40);
+	}
 
-	for (float x = -len; x <= len; x += span) {
+	int frame_param = ofGetFrameNum() % 100;
+	for (auto& vertex : this->mesh.getVertices()) {
 
-		for (float y = -len; y <= len; y += span) {
+		if (frame_param < 50) {
 
-			auto noise_location = glm::length(glm::vec3(x, y, 0));
-			auto noise_radius = glm::length(noise_location);
-			auto noise_value = ofNoise(noise_radius * coordinate_param, frame_param);
-			noise_value = abs(x) > 200 || abs(y) > 200 ? 0.5 : noise_value;
-			if (noise_value < threshold_1 || noise_value > threshold_2) { continue; }
+			if (frame_param < 25) {
 
-			auto loc_1 = glm::vec3(x - span, y, 0);
-			auto radius_1 = glm::length(loc_1);
-			auto noise_1 = ofNoise(radius_1 * coordinate_param, frame_param);
-			noise_1 = abs(x - span) > 200 || abs(y) > 200 ? 0.5 : noise_1;
-			auto loc_2 = glm::vec3(x, y + span, 0);
-			auto radius_2 = glm::length(loc_2);
-			auto noise_2 = ofNoise(radius_2 * coordinate_param, frame_param);
-			noise_2 = abs(x) > 200 || abs(y + span) > 200 ? 0.5 : noise_2;
-			auto loc_3 = glm::vec3(x + span, y, 0);
-			auto radius_3 = glm::length(loc_3);
-			auto noise_3 = ofNoise(radius_3 * coordinate_param, frame_param);
-			noise_3 = abs(x + span) > 200 || abs(y) > 200 ? 0.5 : noise_3;
-			auto loc_4 = glm::vec3(x, y - span, 0);
-			auto radius_4 = glm::length(loc_4);
-			auto noise_4 = ofNoise(radius_4 * coordinate_param, frame_param);
-			noise_4 = abs(x) > 200 || abs(y - span) > 200 ? 0.5 : noise_4;
+				auto len = frame_param < 5 ? ofMap(frame_param, 0, 5, 300, 150) : 150;
 
-			auto index = this->face.getNumVertices();
-			vector<glm::vec3> vertices;
-
-			vertices.push_back(glm::vec4(x - span * 0.5, y - span * 0.5, z, 0));
-			vertices.push_back(glm::vec4(x + span * 0.5, y - span * 0.5, z, 0));
-			vertices.push_back(glm::vec4(x + span * 0.5, y + span * 0.5, z, 0));
-			vertices.push_back(glm::vec4(x - span * 0.5, y + span * 0.5, z, 0));
-
-			this->face.addVertices(vertices);
-
-			this->face.addIndex(index + 0); this->face.addIndex(index + 1); this->face.addIndex(index + 2);
-			this->face.addIndex(index + 0); this->face.addIndex(index + 2); this->face.addIndex(index + 3);
-
-			this->face.addColor(face_color); this->face.addColor(face_color);
-			this->face.addColor(face_color); this->face.addColor(face_color);
-
-			if (noise_1 < threshold_1 || noise_1 > threshold_2 || x == -len) {
-
-				this->frame.addVertex(vertices[0]);
-				this->frame.addVertex(vertices[3]);
-
-				this->frame.addIndex(this->frame.getNumVertices() - 1);
-				this->frame.addIndex(this->frame.getNumVertices() - 2);
-
-				this->frame.addColor(frame_color);
-				this->frame.addColor(frame_color);
+				vertex.x = vertex.x < -len ? -len : vertex.x > len ? len : vertex.x;
+				vertex.y = vertex.y < -len ? -len : vertex.y > len ? len : vertex.y;
+				vertex.z = vertex.z < -len ? -len : vertex.z > len ? len : vertex.z;
 			}
+			else {
 
-			if (noise_2 < threshold_1 || noise_2 > threshold_2 || y == len) {
+				auto len = frame_param < 30 ? ofMap(frame_param, 25, 30, 150, 300) : 300;
 
-				this->frame.addVertex(vertices[2]);
-				this->frame.addVertex(vertices[3]);
-
-				this->frame.addIndex(this->frame.getNumVertices() - 1);
-				this->frame.addIndex(this->frame.getNumVertices() - 2);
-
-				this->frame.addColor(frame_color);
-				this->frame.addColor(frame_color);
-			}
-
-			if (noise_3 < threshold_1 || noise_3 > threshold_2 || x == len) {
-
-				this->frame.addVertex(vertices[1]);
-				this->frame.addVertex(vertices[2]);
-
-				this->frame.addIndex(this->frame.getNumVertices() - 1);
-				this->frame.addIndex(this->frame.getNumVertices() - 2);
-
-				this->frame.addColor(frame_color);
-				this->frame.addColor(frame_color);
-			}
-
-			if (noise_4 < threshold_1 || noise_4 > threshold_2 || y == -len) {
-
-				this->frame.addVertex(vertices[0]);
-				this->frame.addVertex(vertices[1]);
-
-				this->frame.addIndex(this->frame.getNumVertices() - 1);
-				this->frame.addIndex(this->frame.getNumVertices() - 2);
-
-				this->frame.addColor(frame_color);
-				this->frame.addColor(frame_color);
+				vertex.x = vertex.x < -len ? -len : vertex.x > len ? len : vertex.x;
+				vertex.y = vertex.y < -len ? -len : vertex.y > len ? len : vertex.y;
+				vertex.z = vertex.z < -len ? -len : vertex.z > len ? len : vertex.z;
 			}
 		}
+		else
+		{
+			if (frame_param < 75) {
+
+				auto radius = frame_param < 55 ? ofMap(frame_param, 50, 55, 600, 200) : 200;
+				vertex = glm::length(vertex) > radius ? glm::normalize(vertex) * radius : vertex;
+			}
+			else {
+
+				auto radius = frame_param < 80 ? ofMap(frame_param, 75, 80, 200, 600) : 600;
+				vertex = glm::length(vertex) > radius ? glm::normalize(vertex) * radius : vertex;
+			}
+		}
+	}
+
+	for (int i = 0; i < this->mesh.getNumVertices(); i++) {
+
+		for (int k = 0; k < this->mesh.getNumVertices(); k++) {
+
+			if (i == k) { continue; }
+
+			auto distance = glm::distance(this->mesh.getVertex(i), this->mesh.getVertex(k));
+			if (distance < 30) {
+
+				this->mesh.addIndex(i);
+				this->mesh.addIndex(k);
+
+				if (distance < min_distance_list[i]) {
+
+					min_distance_list[i] = distance;
+				}
+			}
+		}
+
+		this->mesh.addColor(ofColor(0, ofMap(min_distance_list[i], 0, 30, 255, 0)));
 	}
 }
 
@@ -130,14 +96,21 @@ void ofApp::draw() {
 
 	this->cam.begin();
 
-	this->frame.draw();
-	this->face.draw();
+	ofRotateY(ofGetFrameNum() * 0.72);
+
+	this->mesh.draw();
+
+	for (int i = 0; i < this->mesh.getNumVertices(); i++) {
+
+		ofSetColor(this->mesh.getColor(i));
+		ofDrawSphere(this->mesh.getVertex(i), 1.5);
+	}
 
 	this->cam.end();
 
 	/*
 	// ffmpeg -i img_%04d.jpg aaa.mp4
-	int start = 250;
+	int start = 500;
 	if (ofGetFrameNum() > start) {
 
 		std::ostringstream os;
@@ -152,6 +125,22 @@ void ofApp::draw() {
 	}
 	*/
 }
+
+//--------------------------------------------------------------
+glm::vec3 ofApp::make_point(float R, float r, float u, float v) {
+
+	// 数学デッサン教室 描いて楽しむ数学たち　P.31
+
+	u *= DEG_TO_RAD;
+	v *= DEG_TO_RAD;
+
+	auto x = (R + r * cos(u)) * cos(v);
+	auto y = (R + r * cos(u)) * sin(v);
+	auto z = r * sin(u);
+
+	return glm::vec3(x, y, z);
+}
+
 
 //--------------------------------------------------------------
 int main() {
