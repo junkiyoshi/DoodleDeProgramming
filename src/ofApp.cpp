@@ -6,7 +6,7 @@ void ofApp::setup() {
 	ofSetFrameRate(25);
 	ofSetWindowTitle("openFrameworks");
 
-	ofBackground(239);
+	ofBackground(39);
 	ofEnableDepthTest();
 	ofNoFill();
 
@@ -21,7 +21,7 @@ void ofApp::update() {
 	vector<float> min_distance_list;
 	this->mesh.clear();
 
-	for (int i = 0; i < 1200; i++) {
+	for (int i = 0; i < 1500; i++) {
 
 		auto vertex = glm::vec3(
 			ofMap(ofNoise(ofRandom(1000), ofGetFrameNum() * 0.001), 0, 1, -300, 300),
@@ -31,41 +31,11 @@ void ofApp::update() {
 		min_distance_list.push_back(40);
 	}
 
-	int frame_param = ofGetFrameNum() % 100;
 	for (auto& vertex : this->mesh.getVertices()) {
 
-		if (frame_param < 50) {
-
-			if (frame_param < 25) {
-
-				auto len = frame_param < 5 ? ofMap(frame_param, 0, 5, 300, 150) : 150;
-
-				vertex.x = vertex.x < -len ? -len : vertex.x > len ? len : vertex.x;
-				vertex.y = vertex.y < -len ? -len : vertex.y > len ? len : vertex.y;
-				vertex.z = vertex.z < -len ? -len : vertex.z > len ? len : vertex.z;
-			}
-			else {
-
-				auto len = frame_param < 30 ? ofMap(frame_param, 25, 30, 150, 300) : 300;
-
-				vertex.x = vertex.x < -len ? -len : vertex.x > len ? len : vertex.x;
-				vertex.y = vertex.y < -len ? -len : vertex.y > len ? len : vertex.y;
-				vertex.z = vertex.z < -len ? -len : vertex.z > len ? len : vertex.z;
-			}
-		}
-		else
-		{
-			if (frame_param < 75) {
-
-				auto radius = frame_param < 55 ? ofMap(frame_param, 50, 55, 600, 200) : 200;
-				vertex = glm::length(vertex) > radius ? glm::normalize(vertex) * radius : vertex;
-			}
-			else {
-
-				auto radius = frame_param < 80 ? ofMap(frame_param, 75, 80, 200, 600) : 600;
-				vertex = glm::length(vertex) > radius ? glm::normalize(vertex) * radius : vertex;
-			}
-		}
+		auto noise_value = ofNoise(vertex.x * 0.003, vertex.y * 0.003, vertex.z * 0.003, ofGetFrameNum() * 0.005);
+		auto radius = noise_value > 0.6 ? ofMap(noise_value, 0.6, 1, 200, 300) : 200;
+		vertex = glm::length(vertex) > radius ? glm::normalize(vertex) * radius : vertex;
 	}
 
 	for (int i = 0; i < this->mesh.getNumVertices(); i++) {
@@ -87,7 +57,7 @@ void ofApp::update() {
 			}
 		}
 
-		this->mesh.addColor(ofColor(0, ofMap(min_distance_list[i], 0, 30, 255, 0)));
+		this->mesh.addColor(ofColor(255, 0, 0, ofMap(min_distance_list[i], 0, 30, 255, 0)));
 	}
 }
 
@@ -97,6 +67,7 @@ void ofApp::draw() {
 	this->cam.begin();
 
 	ofRotateY(ofGetFrameNum() * 0.72);
+	ofRotateX(ofGetFrameNum() * 0.72);
 
 	this->mesh.draw();
 
