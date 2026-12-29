@@ -4,77 +4,114 @@
 void ofApp::setup() {
 
 	ofSetFrameRate(25);
-	ofSetWindowTitle("openFrameworks");
+	ofSetWindowTitle("openframeworks");
 
-	ofBackground(39);
+	ofBackground(239);
+	ofSetLineWidth(1);
 	ofEnableDepthTest();
-	ofNoFill();
 
-	this->mesh.setMode(ofPrimitiveMode::OF_PRIMITIVE_LINES);
+	this->font_size = 180;
+	this->font.loadFont("fonts/Kazesawa-Bold.ttf", this->font_size, true, true, true);
 }
 
 //--------------------------------------------------------------
 void ofApp::update() {
 
 	ofSeedRandom(39);
-
-	vector<float> min_distance_list;
-	this->mesh.clear();
-
-	for (int i = 0; i < 1500; i++) {
-
-		auto vertex = glm::vec3(
-			ofMap(ofNoise(ofRandom(1000), ofGetFrameNum() * 0.001), 0, 1, -300, 300),
-			ofMap(ofNoise(ofRandom(1000), ofGetFrameNum() * 0.001), 0, 1, -300, 300),
-			ofMap(ofNoise(ofRandom(1000), ofGetFrameNum() * 0.001), 0, 1, -300, 300));
-		this->mesh.addVertex(vertex);
-		min_distance_list.push_back(40);
-	}
-
-	for (auto& vertex : this->mesh.getVertices()) {
-
-		auto noise_value = ofNoise(vertex.x * 0.003, vertex.y * 0.003, vertex.z * 0.003, ofGetFrameNum() * 0.005);
-		auto radius = noise_value > 0.6 ? ofMap(noise_value, 0.6, 1, 200, 300) : 200;
-		vertex = glm::length(vertex) > radius ? glm::normalize(vertex) * radius : vertex;
-	}
-
-	for (int i = 0; i < this->mesh.getNumVertices(); i++) {
-
-		for (int k = 0; k < this->mesh.getNumVertices(); k++) {
-
-			if (i == k) { continue; }
-
-			auto distance = glm::distance(this->mesh.getVertex(i), this->mesh.getVertex(k));
-			if (distance < 30) {
-
-				this->mesh.addIndex(i);
-				this->mesh.addIndex(k);
-
-				if (distance < min_distance_list[i]) {
-
-					min_distance_list[i] = distance;
-				}
-			}
-		}
-
-		this->mesh.addColor(ofColor(255, 0, 0, ofMap(min_distance_list[i], 0, 30, 255, 0)));
-	}
 }
 
 //--------------------------------------------------------------
 void ofApp::draw() {
 
 	this->cam.begin();
+	ofRotateX(180);
+	//ofRotateY(90);
 
-	ofRotateY(ofGetFrameNum() * 0.72);
-	ofRotateX(ofGetFrameNum() * 0.72);
+	string word = "JunKiyoshi.com   JunKiyoshi.com   JunKiyoshi.com   JunKiyoshi.com   JunKiyoshi.com";
+	int sample_count = 180;
+	auto noise_param = ofRandom(1000);
+	auto word_size = this->font.getStringBoundingBox(word, 0, 0);
+	vector<ofPath> word_path = this->font.getStringAsPoints(word, true, false);
 
-	this->mesh.draw();
+	for (int word_index = 0; word_index < word_path.size(); word_index++) {
 
-	for (int i = 0; i < this->mesh.getNumVertices(); i++) {
+		vector<ofPolyline> outline = word_path[word_index].getOutline();
 
-		ofSetColor(this->mesh.getColor(i));
-		ofDrawSphere(this->mesh.getVertex(i), 1.5);
+		ofSetColor(239, 39, 39);
+		ofFill();
+		ofBeginShape();
+		for (int outline_index = 0; outline_index < outline.size(); outline_index++) {
+
+			if (outline_index != 0) { ofNextContour(true); }
+
+			auto vertices = outline[outline_index].getResampledByCount(sample_count).getVertices();
+			for (auto& vertex : vertices) {
+
+				auto location = vertex - glm::vec3(word_size.getWidth() * 0.5, -word_size.getHeight() * 0.5, 300);
+				auto rotation = glm::rotate(glm::mat4(), ofMap(ofNoise(noise_param, location.x * 0.0002 - ofGetFrameNum() * 0.01), 0, 1, -PI * 2, PI * 2), glm::vec3(1, 0, 0));
+				location = glm::vec4(location, 0) * rotation;
+
+				ofVertex(location);
+			}
+		}
+		ofEndShape(true);
+
+		ofSetColor(39, 39, 239);
+		ofFill();
+		ofBeginShape();
+		for (int outline_index = 0; outline_index < outline.size(); outline_index++) {
+
+			if (outline_index != 0) { ofNextContour(true); }
+
+			auto vertices = outline[outline_index].getResampledByCount(sample_count).getVertices();
+			for (auto& vertex : vertices) {
+
+				auto location = vertex - glm::vec3(word_size.getWidth() * 0.5, -word_size.getHeight() * 0.5, -300);
+				auto rotation = glm::rotate(glm::mat4(), ofMap(ofNoise(noise_param, location.x * 0.0002 - ofGetFrameNum() * 0.01), 0, 1, -PI * 2, PI * 2), glm::vec3(1, 0, 0));
+				location = glm::vec4(location, 0) * rotation;
+
+				ofVertex(location);
+			}
+		}
+		ofEndShape(true);
+
+		ofSetColor(0);
+		ofNoFill();
+		ofBeginShape();
+		for (int outline_index = 0; outline_index < outline.size(); outline_index++) {
+
+			if (outline_index != 0) { ofNextContour(true); }
+
+			auto vertices = outline[outline_index].getResampledByCount(sample_count).getVertices();
+			for (auto& vertex : vertices) {
+
+				auto location = vertex - glm::vec3(word_size.getWidth() * 0.5, -word_size.getHeight() * 0.5, 300);
+				auto rotation = glm::rotate(glm::mat4(), ofMap(ofNoise(noise_param, location.x * 0.0002 - ofGetFrameNum() * 0.01), 0, 1, -PI * 2, PI * 2), glm::vec3(1, 0, 0));
+				location = glm::vec4(location, 0) * rotation;
+
+				ofVertex(location);
+			}
+		}
+		ofEndShape(true);
+
+		ofSetColor(0);
+		ofNoFill();
+		ofBeginShape();
+		for (int outline_index = 0; outline_index < outline.size(); outline_index++) {
+
+			if (outline_index != 0) { ofNextContour(true); }
+
+			auto vertices = outline[outline_index].getResampledByCount(sample_count).getVertices();
+			for (auto& vertex : vertices) {
+
+				auto location = vertex - glm::vec3(word_size.getWidth() * 0.5, -word_size.getHeight() * 0.5, -300);
+				auto rotation = glm::rotate(glm::mat4(), ofMap(ofNoise(noise_param, location.x * 0.0002 - ofGetFrameNum() * 0.01), 0, 1, -PI * 2, PI * 2), glm::vec3(1, 0, 0));
+				location = glm::vec4(location, 0) * rotation;
+
+				ofVertex(location);
+			}
+		}
+		ofEndShape(true);
 	}
 
 	this->cam.end();
@@ -96,22 +133,6 @@ void ofApp::draw() {
 	}
 	*/
 }
-
-//--------------------------------------------------------------
-glm::vec3 ofApp::make_point(float R, float r, float u, float v) {
-
-	// 数学デッサン教室 描いて楽しむ数学たち　P.31
-
-	u *= DEG_TO_RAD;
-	v *= DEG_TO_RAD;
-
-	auto x = (R + r * cos(u)) * cos(v);
-	auto y = (R + r * cos(u)) * sin(v);
-	auto z = r * sin(u);
-
-	return glm::vec3(x, y, z);
-}
-
 
 //--------------------------------------------------------------
 int main() {
