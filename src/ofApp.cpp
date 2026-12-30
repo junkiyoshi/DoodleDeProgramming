@@ -6,7 +6,7 @@ void ofApp::setup() {
 	ofSetFrameRate(25);
 	ofSetWindowTitle("openframeworks");
 
-	ofBackground(239);
+	ofBackground(39);
 	ofSetLineWidth(1);
 	ofEnableDepthTest();
 
@@ -37,7 +37,7 @@ void ofApp::draw() {
 
 		vector<ofPolyline> outline = word_path[word_index].getOutline();
 
-		ofSetColor(239, 39, 39);
+		ofSetColor(239);
 		ofFill();
 		ofBeginShape();
 		for (int outline_index = 0; outline_index < outline.size(); outline_index++) {
@@ -48,34 +48,15 @@ void ofApp::draw() {
 			for (auto& vertex : vertices) {
 
 				auto location = vertex - glm::vec3(word_size.getWidth() * 0.5, -word_size.getHeight() * 0.5, 300);
-				auto rotation = glm::rotate(glm::mat4(), ofMap(ofNoise(noise_param, location.x * 0.0002 - ofGetFrameNum() * 0.01), 0, 1, -PI * 2, PI * 2), glm::vec3(1, 0, 0));
+				auto rotation = glm::rotate(glm::mat4(), ofMap(ofNoise(noise_param, word_index * 0.025 + 0.05 - ofGetFrameNum() * 0.01), 0, 1, -PI * 2, PI * 2), glm::vec3(1, 0, 0));
 				location = glm::vec4(location, 0) * rotation;
 
 				ofVertex(location);
 			}
 		}
 		ofEndShape(true);
-
-		ofSetColor(39, 39, 239);
-		ofFill();
-		ofBeginShape();
-		for (int outline_index = 0; outline_index < outline.size(); outline_index++) {
-
-			if (outline_index != 0) { ofNextContour(true); }
-
-			auto vertices = outline[outline_index].getResampledByCount(sample_count).getVertices();
-			for (auto& vertex : vertices) {
-
-				auto location = vertex - glm::vec3(word_size.getWidth() * 0.5, -word_size.getHeight() * 0.5, -300);
-				auto rotation = glm::rotate(glm::mat4(), ofMap(ofNoise(noise_param, location.x * 0.0002 - ofGetFrameNum() * 0.01), 0, 1, -PI * 2, PI * 2), glm::vec3(1, 0, 0));
-				location = glm::vec4(location, 0) * rotation;
-
-				ofVertex(location);
-			}
-		}
-		ofEndShape(true);
-
-		ofSetColor(0);
+		
+		ofSetColor(255);
 		ofNoFill();
 		ofBeginShape();
 		for (int outline_index = 0; outline_index < outline.size(); outline_index++) {
@@ -86,26 +67,7 @@ void ofApp::draw() {
 			for (auto& vertex : vertices) {
 
 				auto location = vertex - glm::vec3(word_size.getWidth() * 0.5, -word_size.getHeight() * 0.5, 300);
-				auto rotation = glm::rotate(glm::mat4(), ofMap(ofNoise(noise_param, location.x * 0.0002 - ofGetFrameNum() * 0.01), 0, 1, -PI * 2, PI * 2), glm::vec3(1, 0, 0));
-				location = glm::vec4(location, 0) * rotation;
-
-				ofVertex(location);
-			}
-		}
-		ofEndShape(true);
-
-		ofSetColor(0);
-		ofNoFill();
-		ofBeginShape();
-		for (int outline_index = 0; outline_index < outline.size(); outline_index++) {
-
-			if (outline_index != 0) { ofNextContour(true); }
-
-			auto vertices = outline[outline_index].getResampledByCount(sample_count).getVertices();
-			for (auto& vertex : vertices) {
-
-				auto location = vertex - glm::vec3(word_size.getWidth() * 0.5, -word_size.getHeight() * 0.5, -300);
-				auto rotation = glm::rotate(glm::mat4(), ofMap(ofNoise(noise_param, location.x * 0.0002 - ofGetFrameNum() * 0.01), 0, 1, -PI * 2, PI * 2), glm::vec3(1, 0, 0));
+				auto rotation = glm::rotate(glm::mat4(), ofMap(ofNoise(noise_param, word_index * 0.025 - ofGetFrameNum() * 0.01), 0, 1, -PI * 2, PI * 2), glm::vec3(1, 0, 0));
 				location = glm::vec4(location, 0) * rotation;
 
 				ofVertex(location);
