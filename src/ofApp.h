@@ -18,8 +18,6 @@ public:
 	void dragEvent(ofDragInfo dragInfo) {};
 	void gotMessage(ofMessage msg) {};
 
+	float noise_step;
 	ofEasyCam cam;
-
-	float font_size;
-	ofTrueTypeFont font;
 };

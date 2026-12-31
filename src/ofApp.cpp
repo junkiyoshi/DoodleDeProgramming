@@ -3,77 +3,91 @@
 //--------------------------------------------------------------
 void ofApp::setup() {
 
+	ofSetWindowTitle("openFrameworks");
 	ofSetFrameRate(25);
-	ofSetWindowTitle("openframeworks");
 
-	ofBackground(39);
-	ofSetLineWidth(1);
+	ofBackground(239);
+	ofSetColor(0);
+	ofSetLineWidth(1.5);
 	ofEnableDepthTest();
 
-	this->font_size = 180;
-	this->font.loadFont("fonts/Kazesawa-Bold.ttf", this->font_size, true, true, true);
+	this->noise_step = ofRandom(1000);
 }
 
 //--------------------------------------------------------------
 void ofApp::update() {
 
 	ofSeedRandom(39);
+
+	this->noise_step -= 0.005;
 }
 
 //--------------------------------------------------------------
 void ofApp::draw() {
 
 	this->cam.begin();
-	ofRotateX(180);
-	//ofRotateY(90);
 
-	string word = "JunKiyoshi.com   JunKiyoshi.com   JunKiyoshi.com   JunKiyoshi.com   JunKiyoshi.com";
-	int sample_count = 180;
-	auto noise_param = ofRandom(1000);
-	auto word_size = this->font.getStringBoundingBox(word, 0, 0);
-	vector<ofPath> word_path = this->font.getStringAsPoints(word, true, false);
+	ofColor color;
+	auto noise_seed = glm::vec3(ofRandom(1000), ofRandom(1000), ofRandom(1000));
+	int size_span = 100;
+	vector<glm::vec3> vertices, before_verices;
+	for (int size = 50; size < 1200; size += size_span) {
 
-	for (int word_index = 0; word_index < word_path.size(); word_index++) {
+		auto x_value = ofNoise(noise_seed.x, size * 0.00015 + this->noise_step);
+		auto y_value = ofNoise(noise_seed.y, size * 0.00015 + this->noise_step);
+		auto z_value = ofNoise(noise_seed.z, size * 0.00015 + this->noise_step);
 
-		vector<ofPolyline> outline = word_path[word_index].getOutline();
+		auto x_deg = x_value < 0.45 ? ofMap(x_value, 0, 0.45, -360, 0) : x_value > 0.55 ? ofMap(x_value, 0.55, 1, 0, 360) : 0;
+		auto y_deg = y_value < 0.45 ? ofMap(y_value, 0, 0.45, -360, 0) : y_value > 0.55 ? ofMap(y_value, 0.55, 1, 0, 360) : 0;
+		auto z_deg = z_value < 0.45 ? ofMap(z_value, 0, 0.45, -360, 0) : z_value > 0.55 ? ofMap(z_value, 0.55, 1, 0, 360) : 0;
 
-		ofSetColor(239);
+		auto rotation_x = glm::rotate(glm::mat4(), (float)(x_deg * DEG_TO_RAD), glm::vec3(1, 0, 0));
+		auto rotation_y = glm::rotate(glm::mat4(), (float)(y_deg * DEG_TO_RAD), glm::vec3(0, 1, 0));
+		auto rotation_z = glm::rotate(glm::mat4(), (float)(z_deg * DEG_TO_RAD), glm::vec3(0, 0, 1));
+
+		vertices.clear();
+
+		vertices.push_back(glm::vec3(size * 0.5, size * 0.5, size * 0.5));
+		vertices.push_back(glm::vec3(size * 0.5, -size * 0.5, size * 0.5));
+		vertices.push_back(glm::vec3(-size * 0.5, size * 0.5, size * 0.5));
+		vertices.push_back(glm::vec3(-size * 0.5, -size * 0.5, size * 0.5));
+
+		vertices.push_back(glm::vec3(size * 0.5, size * 0.5, -size * 0.5));
+		vertices.push_back(glm::vec3(size * 0.5, -size * 0.5, -size * 0.5));
+		vertices.push_back(glm::vec3(-size * 0.5, size * 0.5, -size * 0.5));
+		vertices.push_back(glm::vec3(-size * 0.5, -size * 0.5, -size * 0.5));
+
 		ofFill();
-		ofBeginShape();
-		for (int outline_index = 0; outline_index < outline.size(); outline_index++) {
+		for (auto& vertex : vertices) {
 
-			if (outline_index != 0) { ofNextContour(true); }
+			vertex = glm::vec4(vertex, 0) * rotation_z * rotation_y;
 
-			auto vertices = outline[outline_index].getResampledByCount(sample_count).getVertices();
-			for (auto& vertex : vertices) {
-
-				auto location = vertex - glm::vec3(word_size.getWidth() * 0.5, -word_size.getHeight() * 0.5, 300);
-				auto rotation = glm::rotate(glm::mat4(), ofMap(ofNoise(noise_param, word_index * 0.025 + 0.05 - ofGetFrameNum() * 0.01), 0, 1, -PI * 2, PI * 2), glm::vec3(1, 0, 0));
-				location = glm::vec4(location, 0) * rotation;
-
-				ofVertex(location);
-			}
+			ofDrawSphere(vertex, 3);
 		}
-		ofEndShape(true);
-		
-		ofSetColor(255);
+
 		ofNoFill();
-		ofBeginShape();
-		for (int outline_index = 0; outline_index < outline.size(); outline_index++) {
+		for (int i = 0; i < 8; i++) {
 
-			if (outline_index != 0) { ofNextContour(true); }
+			if (before_verices.size() <= 0) {
 
-			auto vertices = outline[outline_index].getResampledByCount(sample_count).getVertices();
-			for (auto& vertex : vertices) {
-
-				auto location = vertex - glm::vec3(word_size.getWidth() * 0.5, -word_size.getHeight() * 0.5, 300);
-				auto rotation = glm::rotate(glm::mat4(), ofMap(ofNoise(noise_param, word_index * 0.025 - ofGetFrameNum() * 0.01), 0, 1, -PI * 2, PI * 2), glm::vec3(1, 0, 0));
-				location = glm::vec4(location, 0) * rotation;
-
-				ofVertex(location);
+				break;
 			}
+
+			ofDrawLine(vertices[i], before_verices[i]);
 		}
-		ofEndShape(true);
+
+		before_verices = vertices;
+
+		ofPushMatrix();
+		ofRotateY(-y_deg);
+		ofRotateZ(-z_deg);
+
+		if (size == 50) {
+		
+			ofDrawBox(size);
+		}
+
+		ofPopMatrix();
 	}
 
 	this->cam.end();
